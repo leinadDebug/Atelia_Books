@@ -75,19 +75,4 @@ export function FilterMenu({
   );
 }
 
-export function SectionTitle({
-  icon,
-  children,
-}: {
-  icon: string;
-  children: string;
-}) {
-  return (
-    <div className="flex items-center gap-2 min-w-0">
-      <Icon name={icon} className="text-[20px] text-text-muted" />
-      <h2 className="t-title text-text-primary font-semibold truncate">
-        {children}
-      </h2>
-    </div>
-  );
-}
+export { SectionTitle } from "../../components/form/FormKit";

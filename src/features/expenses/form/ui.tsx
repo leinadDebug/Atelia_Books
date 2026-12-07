@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 import { Icon } from "../../../components/Icon";
-import { SectionTitle, btnPrimary, btnQuiet, btnSoft, field } from "../../../components/form/FormKit";
+import { FormField, SectionTitle, btnPrimary, btnQuiet, btnSoft, field, fieldError, section } from "../../../components/form/FormKit";
 
-export { SectionTitle, btnPrimary, btnQuiet, btnSoft, field };
+export { FormField as F, SectionTitle, btnPrimary, btnQuiet, btnSoft, field, fieldError, section };
 
 /** Shared building blocks for the expense form (same tokens as NewBill / NewItem / NewCustomer). */
-export const fieldError = "ring-2 ring-error/40 bg-error-container/20";
-export const section = "p-4 sm:p-6 lg:p-8 border-b border-border-hairline";
 export const card =
   "rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-border-hairline overflow-hidden";
 
@@ -22,35 +20,6 @@ export function SectionHead({ icon, title, aside }: { icon: string; title: strin
     <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-border-hairline/70">
       <SectionTitle icon={icon}>{title}</SectionTitle>
       {aside}
-    </div>
-  );
-}
-
-export function F({
-  label,
-  hint,
-  error,
-  className = "",
-  children,
-}: {
-  label: string;
-  hint?: string;
-  error?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={className}>
-      <div className="flex items-center justify-between gap-2 mb-1">
-        <label className="block t-cap font-medium text-text-muted">{label}</label>
-        {hint && <span className="t-meta text-text-subtle">{hint}</span>}
-      </div>
-      {children}
-      {error && (
-        <p role="alert" className="mt-1 t-meta text-error">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

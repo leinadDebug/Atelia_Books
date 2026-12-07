@@ -3,6 +3,7 @@ import { Icon } from "../../components/Icon";
 import { Menu, type MenuItem } from "../../components/ui/Menu";
 import { Seg } from "../../components/Seg";
 import { useToast } from "../../components/Toast";
+import { SectionTitle } from "../../components/form/FormKit";
 import { formatMoney } from "../../lib/motion";
 import {
   CATEGORIES,
@@ -53,17 +54,6 @@ const STATUS = {
     dot: "bg-emerald-500",
   },
 } as const;
-
-function SectionTitle({ icon, children }: { icon: string; children: string }) {
-  return (
-    <div className="flex items-center gap-2 min-w-0">
-      <Icon name={icon} className="text-[20px] text-text-muted" />
-      <h2 className="t-title text-text-primary font-semibold truncate">
-        {children}
-      </h2>
-    </div>
-  );
-}
 
 function StatusBadge({ i }: { i: Item }) {
   const s =
