@@ -12,6 +12,11 @@ import {
   type Item,
 } from "./data";
 import { patchItems, upsertItem, useItems } from "./store";
+import {
+  ListPills,
+  ListSearchBar,
+  SelectAllBar,
+} from "../../components/list/ListKit";
 
 /**
  * Items list. Same shell as NewBillScreen: sticky header with breadcrumb + actions,
@@ -365,32 +370,22 @@ export function ItemsScreen({
 
       <div className="mt-4 bg-white rounded-xl shadow-sm overflow-hidden">
         <div className="p-3 flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Icon
-                name="search"
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-text-subtle pointer-events-none"
-              />
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                type="search"
-                inputMode="search"
-                enterKeyHint="search"
-                placeholder="Search items"
-                className="w-full min-h-[48px] bg-surface-container-low rounded-lg pl-10 pr-3 field text-text-primary placeholder:text-text-subtle outline-none focus:bg-white focus:ring-2 focus:ring-focus-ring/30"
-              />
-            </div>
-            <button
-              type="button"
-              aria-label="More filters"
-              aria-expanded={showFilters}
-              onClick={() => setShowFilters((v) => !v)}
-              className={`tap flex items-center justify-center rounded-lg pressable ${showFilters || activeFilters > 0 ? "bg-inverse-surface text-white" : "bg-surface-container-low text-text-muted"}`}
-            >
-              <Icon name="filter_list" className="text-[20px]" />
-            </button>
-          </div>
+          <ListSearchBar
+            value={q}
+            onChange={setQ}
+            placeholder="Search items"
+            trailing={
+              <button
+                type="button"
+                aria-label="More filters"
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters((v) => !v)}
+                className={`tap flex items-center justify-center rounded-lg pressable ${showFilters || activeFilters > 0 ? "bg-inverse-surface text-white" : "bg-surface-container-low text-text-muted"}`}
+              >
+                <Icon name="filter_list" className="text-[20px]" />
+              </button>
+            }
+          />
 
           {showFilters && (
             <div className="pop grid grid-cols-3 gap-2">
@@ -418,85 +413,59 @@ export function ItemsScreen({
             </div>
           )}
 
-          <div
-            className="scroll-x flex items-center gap-2 -mx-3 px-3"
-            role="tablist"
-            aria-label="Filter by type"
-          >
-            {tabOptions.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === o.id}
-                className={`pill ${tab === o.id ? "active" : ""}`}
-                onClick={() => pickTab(o.id)}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
+          <ListPills
+            ariaLabel="Filter by type"
+            items={tabOptions.map((o) => ({ key: o.id, label: o.label }))}
+            active={tab}
+            onSelect={pickTab}
+          />
         </div>
 
-        <div className="px-2 bg-surface-container-low/60 flex items-center justify-between">
-          <label className="flex items-center gap-1 min-h-[48px] px-2 cursor-pointer">
-            <input
-              type="checkbox"
-              className="w-5 h-5 accent-black"
-              checked={allOn}
-              onChange={(e) => toggleAll(e.target.checked)}
+        <SelectAllBar
+          allOn={allOn}
+          picked={visibleSel.length}
+          shown={rows.length}
+          total={142}
+          onToggleAll={toggleAll}
+          bulk={
+            <Menu
+              label="Bulk actions"
+              triggerClassName={iconBtn}
+              trigger={<Icon name="more_horiz" className="text-[18px]" />}
+              items={[
+                {
+                  label: "Create purchase order",
+                  icon: "local_shipping",
+                  onSelect: () => bulk("Purchase order drafted"),
+                },
+                {
+                  label: "Bulk price update",
+                  icon: "payments",
+                  onSelect: () => bulk("Price update opened"),
+                },
+                {
+                  label: "Assign warehouse",
+                  icon: "warehouse",
+                  onSelect: () => bulk("Warehouse assignment opened"),
+                },
+                {
+                  label: "Mark inactive",
+                  icon: "block",
+                  danger: true,
+                  divider: true,
+                  onSelect: () => {
+                    patchItems(
+                      visibleSel.map((r) => r.id),
+                      { active: false },
+                    );
+                    setSelected(new Set());
+                    toast("Marked inactive");
+                  },
+                },
+              ]}
             />
-            <span className="t-meta uppercase tracking-wider text-text-muted pl-2">
-              Select all
-            </span>
-          </label>
-          {visibleSel.length > 0 ?
-            <span className="flex items-center gap-1 pr-1">
-              <span className="t-cap text-text-muted">
-                {visibleSel.length} selected
-              </span>
-              <Menu
-                label="Bulk actions"
-                triggerClassName={iconBtn}
-                trigger={<Icon name="more_horiz" className="text-[18px]" />}
-                items={[
-                  {
-                    label: "Create purchase order",
-                    icon: "local_shipping",
-                    onSelect: () => bulk("Purchase order drafted"),
-                  },
-                  {
-                    label: "Bulk price update",
-                    icon: "payments",
-                    onSelect: () => bulk("Price update opened"),
-                  },
-                  {
-                    label: "Assign warehouse",
-                    icon: "warehouse",
-                    onSelect: () => bulk("Warehouse assignment opened"),
-                  },
-                  {
-                    label: "Mark inactive",
-                    icon: "block",
-                    danger: true,
-                    divider: true,
-                    onSelect: () => {
-                      patchItems(
-                        visibleSel.map((r) => r.id),
-                        { active: false },
-                      );
-                      setSelected(new Set());
-                      toast("Marked inactive");
-                    },
-                  },
-                ]}
-              />
-            </span>
-          : <span className="t-cap text-text-muted pr-2">
-              Showing {rows.length} of 142
-            </span>
           }
-        </div>
+        />
 
         <ul
           key={`${filterKey}m`}

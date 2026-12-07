@@ -42,7 +42,7 @@ export function ListPills<T extends string>({
   onSelect,
   ariaLabel,
 }: {
-  items: { key: T; label: string; count: number }[];
+  items: { key: T; label: string; count?: number }[];
   active: T;
   onSelect: (key: T) => void;
   ariaLabel: string;
@@ -83,7 +83,9 @@ export function ListPills<T extends string>({
             onSelect(item.key);
           }}
         >
-          {item.label} {item.count}
+          {item.count === undefined ?
+            item.label
+          : `${item.label} ${item.count}`}
         </button>
       ))}
     </div>
