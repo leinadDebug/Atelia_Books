@@ -8,7 +8,7 @@ import { useInvoiceActions } from '../../store/useInvoiceActions';
 import { AuditPanel, FilesPanel, PaymentsPanel } from '../DetailPanels';
 import { Icon } from '../Icon';
 import { DocumentPreview } from './DocumentPreview';
-import { MenuPanel, useDismiss } from './Menu';
+import { MenuPanel, useDismiss } from '../ui/Popover';
 
 /** Right pane: header card (amounts, actions, tabs) that stays put, with the tab content scrolling below it. */
 export function DetailPane() {

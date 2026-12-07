@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "../../components/Icon";
-import { Menu } from "../../components/Menu";
+import { Menu } from "../../components/ui/Menu";
 import { Seg } from "../../components/Seg";
 import { useToast } from "../../components/Toast";
 import { useCountUp } from "../../hooks/useCountUp";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Icon } from "../../components/Icon";
-import { Menu, type MenuItem } from "../../components/Menu";
+import { Menu, type MenuItem } from "../../components/ui/Menu";
 import { useToast } from "../../components/Toast";
 import { ACCOUNTS } from "../../data/banking";
 import { AutomationPanel } from "./AutomationPanel";

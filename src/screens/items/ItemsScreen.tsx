@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
-import { Menu, type MenuItem } from "../../components/Menu";
+import { Menu, type MenuItem } from "../../components/ui/Menu";
 import { Seg } from "../../components/Seg";
 import { useToast } from "../../components/Toast";
 import { formatMoney } from "../../lib/motion";

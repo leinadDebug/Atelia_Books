@@ -4,7 +4,7 @@ import { useCountUp } from '../../hooks/useCountUp';
 import { buzz, formatMoney } from '../../lib/motion';
 import { openNewBill, setFilter, useBillStore } from '../../store/billStore';
 import { Icon } from '../../components/Icon';
-import { MenuPanel, useDismiss } from '../../components/desktop/Menu';
+import { MenuPanel, useDismiss } from '../../components/ui/Popover';
 import { useToast } from '../../components/Toast';
 
 /** View switcher + metrics ribbon + page actions for Bills. */

@@ -5,7 +5,7 @@ import { buzz, formatMoney, reduceMotion } from '../../lib/motion';
 import { setDetailTab, setStatus, useActiveBill, useBillStore } from '../../store/billStore';
 import { useToast } from '../../components/Toast';
 import { Icon } from '../../components/Icon';
-import { MenuPanel, useDismiss } from '../../components/desktop/Menu';
+import { MenuPanel, useDismiss } from '../../components/ui/Popover';
 import { BillDocumentPreview } from './BillDocumentPreview';
 
 export function BillDetailPane() {

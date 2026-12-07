@@ -1,5 +1,5 @@
 import { Icon } from "../../components/Icon";
-import { Menu } from "../../components/Menu";
+import { Menu } from "../../components/ui/Menu";
 import { formatMoney } from "../../lib/motion";
 import type { Customer } from "../../data/customers";
 

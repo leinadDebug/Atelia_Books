@@ -3,7 +3,7 @@ import { AVATAR_URL } from '../../data/invoices';
 import { openNewBill } from '../../store/billStore';
 import { openNewInvoice } from '../../store/invoiceStore';
 import { Icon } from '../Icon';
-import { MenuPanel, useDismiss } from './Menu';
+import { MenuPanel, useDismiss } from '../ui/Popover';
 
 export function TopBar() {
   const searchRef = useRef<HTMLInputElement>(null);

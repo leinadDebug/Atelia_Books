@@ -4,7 +4,7 @@ import { useCountUp } from '../../hooks/useCountUp';
 import { buzz, formatMoney } from '../../lib/motion';
 import { openNewInvoice, setFilter, useInvoiceStore } from '../../store/invoiceStore';
 import { Icon } from '../Icon';
-import { MenuPanel, useDismiss } from './Menu';
+import { MenuPanel, useDismiss } from '../ui/Popover';
 
 /** View switcher + metrics ribbon + page actions. */
 export function CommandBar() {
