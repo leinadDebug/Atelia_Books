@@ -1,10 +1,10 @@
-import { BILL_FILTER_META, BILL_PILL_ORDER, BILL_STATUS_BADGE } from '../../data/bills';
+import { BILL_FILTER_META, BILL_PILL_ORDER, BILL_STATUS_BADGE } from './data';
 import { MasterListPane } from '../../components/desktop/MasterListPane';
 import type { DesktopRowData } from '../../components/desktop/DesktopRow';
 import { Icon } from '../../components/Icon';
 import {
   setActive, setFilter, toggleAll, toggleSelected, useBillStore, useVisibleBills,
-} from '../../store/billStore';
+} from './store';
 
 /** Left pane for bills: wires the bill store into the shared master list. */
 export function BillDesktopList() {

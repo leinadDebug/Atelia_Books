@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { BILLS } from '../data/bills';
-import type { Bill, BillFilter, BillStatus } from '../types';
-import { createStore } from './createStore';
-import { openNewBill as syncOpenNewBill, showBills as syncShowBills } from '../features/invoices/store';
+import { BILLS } from './data';
+import type { Bill, BillFilter, BillStatus } from '../../types';
+import { createStore } from '../../store/createStore';
+import { openNewBill as syncOpenNewBill, showBills as syncShowBills } from '../invoices/store';
 
 export type BillDetailTab = 'preview' | 'payments' | 'audit' | 'files';
 

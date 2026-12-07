@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { BILL_FILTER_META, BILL_METRICS, BILL_SHEET_ORDER } from '../../data/bills';
+import { BILL_FILTER_META, BILL_METRICS, BILL_SHEET_ORDER } from './data';
 import { useCountUp } from '../../hooks/useCountUp';
 import { buzz, formatMoney } from '../../lib/motion';
-import { openNewBill, setFilter, useBillStore } from '../../store/billStore';
+import { openNewBill, setFilter, useBillStore } from './store';
 import { Icon } from '../../components/Icon';
 import { MenuPanel, useDismiss } from '../../components/ui/Popover';
 import { useToast } from '../../components/Toast';

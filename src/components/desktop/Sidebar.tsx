@@ -1,5 +1,5 @@
 import { LOGO_URL, NAV } from "../../data/chrome";
-import { showBills } from "../../store/billStore";
+import { showBills } from "../../features/bills/store";
 import {
   setNav,
   showBanking,

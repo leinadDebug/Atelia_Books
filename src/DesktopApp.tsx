@@ -8,14 +8,14 @@ import { TopBar } from "./components/desktop/TopBar";
 import { useToast } from "./components/Toast";
 import { useRipple } from "./hooks/useRipple";
 import { NewInvoiceScreen } from "./screens/invoices/new/NewInvoiceScreen";
-import { NewBillScreen } from "./screens/bills/new/NewBillScreen";
-import { BillsScreen } from "./screens/bills/BillsScreen";
+import { NewBillScreen } from "./features/bills/new/NewBillScreen";
+import { BillsScreen } from "./features/bills/BillsScreen";
 import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
 import { clearSelection, useInvoiceStore } from "./features/invoices/store";
 import {
   clearSelection as clearBillSelection,
   useBillStore,
-} from "./store/billStore";
+} from "./features/bills/store";
 import { useInvoiceActions } from "./store/useInvoiceActions";
 import { ItemsScreen } from "./screens/items/ItemsScreen";
 import { BankingScreen } from "./screens/banking/BankingScreen";

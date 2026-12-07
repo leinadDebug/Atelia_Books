@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "../../../components/Icon";
 import { useToast } from "../../../components/Toast";
 import { formatMoney } from "../../../lib/motion";
-import { showBills, upsertBill } from "../../../store/billStore";
+import { showBills, upsertBill } from "../store";
 import type { Bill } from "../../../types";
 
 /**

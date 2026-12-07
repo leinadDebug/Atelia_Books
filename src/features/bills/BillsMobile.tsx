@@ -7,7 +7,7 @@ import {
   BILL_FILTER_META,
   BILL_PILL_ORDER,
   BILL_STATUS_BADGE,
-} from "../../data/bills";
+} from "./data";
 import { usePanelSwap } from "../../hooks/usePanelSwap";
 import { animate, buzz, formatMoney, reduceMotion } from "../../lib/motion";
 import {
@@ -20,8 +20,8 @@ import {
   useActiveBill,
   useBillStore,
   useVisibleBills,
-} from "../../store/billStore";
-import { openNewBill } from "../../features/invoices/store";
+} from "./store";
+import { openNewBill } from "../invoices/store";
 import { BillDocumentPreview } from "./BillDocumentPreview";
 
 /** Phone layout for Bills: mirrors the invoice ListScreen, with a full-screen detail view per bill. */

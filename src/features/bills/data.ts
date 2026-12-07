@@ -1,4 +1,4 @@
-import type { Bill, BillFilter, BillStatus } from '../types';
+import type { Bill, BillFilter, BillStatus } from '../../types';
 
 export const BILLS: Bill[] = [
     {

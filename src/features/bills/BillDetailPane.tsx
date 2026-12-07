@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BILL_DETAIL, BILL_DETAIL_TABS, BILL_STATUS_BADGE } from '../../data/bills';
+import { BILL_DETAIL, BILL_DETAIL_TABS, BILL_STATUS_BADGE } from './data';
 import { usePanelSwap } from '../../hooks/usePanelSwap';
 import { buzz, formatMoney, reduceMotion } from '../../lib/motion';
-import { setDetailTab, setStatus, useActiveBill, useBillStore } from '../../store/billStore';
+import { setDetailTab, setStatus, useActiveBill, useBillStore } from './store';
 import { useToast } from '../../components/Toast';
 import { Icon } from '../../components/Icon';
 import { MenuPanel, useDismiss } from '../../components/ui/Popover';

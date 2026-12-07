@@ -1,4 +1,4 @@
-import { BILL_DETAIL } from '../../data/bills';
+import { BILL_DETAIL } from './data';
 import type { Bill } from '../../types';
 import { formatMoney } from '../../lib/motion';
 

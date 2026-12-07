@@ -15,8 +15,8 @@ import { useOverlay } from "./hooks/useOverlay";
 import { usePullToRefresh } from "./hooks/usePullToRefresh";
 import { useRipple } from "./hooks/useRipple";
 import { NewInvoiceScreen } from "./screens/invoices/new/NewInvoiceScreen";
-import { NewBillScreen } from "./screens/bills/new/NewBillScreen";
-import { BillsScreen } from "./screens/bills/BillsScreen";
+import { NewBillScreen } from "./features/bills/new/NewBillScreen";
+import { BillsScreen } from "./features/bills/BillsScreen";
 import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
 import { ItemsScreen } from "./screens/items/ItemsScreen";
 import { BankingScreen } from "./screens/banking/BankingScreen";
@@ -24,7 +24,7 @@ import { CustomersScreen } from "./screens/customers/CustomersScreen";
 import { VendorsScreen } from "./screens/vendors/VendorsScreen";
 import { NewItemScreen } from "./screens/items/NewItemScreen";
 import { startEdit, getEditing } from "./store/itemStore";
-import { showBills } from "./store/billStore";
+import { showBills } from "./features/bills/store";
 import { animate, buzz } from "./lib/motion";
 import {
   clearSelection,
