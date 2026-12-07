@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Item } from "../../data/items";
+import type { Item } from "./data";
 import { ItemsScreen } from "./ItemsScreen";
 import { NewItemScreen } from "./NewItemScreen";
 

@@ -10,8 +10,8 @@ import {
   WAREHOUSES,
   type Item,
   type ItemType,
-} from "../../data/items";
-import { upsertItem } from "../../store/itemStore";
+} from "./data";
+import { upsertItem } from "./store";
 
 /**
  * Create / edit item document. Same shell as NewBillScreen: sticky header with

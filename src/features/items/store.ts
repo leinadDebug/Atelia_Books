@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { ITEMS, type Item } from '../data/items';
+import { ITEMS, type Item } from './data';
 
 let items: Item[] = ITEMS;
 const subs = new Set<() => void>();

@@ -10,8 +10,8 @@ import {
   WAREHOUSES,
   stockState,
   type Item,
-} from "../../data/items";
-import { patchItems, upsertItem, useItems } from "../../store/itemStore";
+} from "./data";
+import { patchItems, upsertItem, useItems } from "./store";
 
 /**
  * Items list. Same shell as NewBillScreen: sticky header with breadcrumb + actions,

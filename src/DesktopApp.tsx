@@ -17,12 +17,12 @@ import {
   useBillStore,
 } from "./features/bills/store";
 import { useInvoiceActions } from "./store/useInvoiceActions";
-import { ItemsScreen } from "./screens/items/ItemsScreen";
+import { ItemsScreen } from "./features/items/ItemsScreen";
 import { BankingScreen } from "./screens/banking/BankingScreen";
 import { CustomersScreen } from "./screens/customers/CustomersScreen";
 import { VendorsScreen } from "./screens/vendors/VendorsScreen";
-import { NewItemScreen } from "./screens/items/NewItemScreen";
-import { startEdit, getEditing } from "./store/itemStore";
+import { NewItemScreen } from "./features/items/NewItemScreen";
+import { startEdit, getEditing } from "./features/items/store";
 import { openNewItem, showItems } from "./features/invoices/store";
 import { ExpensesScreen } from "./screens/expenses/ExpensesScreen";
 

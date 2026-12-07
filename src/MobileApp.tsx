@@ -18,12 +18,12 @@ import { NewInvoiceScreen } from "./screens/invoices/new/NewInvoiceScreen";
 import { NewBillScreen } from "./features/bills/new/NewBillScreen";
 import { BillsScreen } from "./features/bills/BillsScreen";
 import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
-import { ItemsScreen } from "./screens/items/ItemsScreen";
+import { ItemsScreen } from "./features/items/ItemsScreen";
 import { BankingScreen } from "./screens/banking/BankingScreen";
 import { CustomersScreen } from "./screens/customers/CustomersScreen";
 import { VendorsScreen } from "./screens/vendors/VendorsScreen";
-import { NewItemScreen } from "./screens/items/NewItemScreen";
-import { startEdit, getEditing } from "./store/itemStore";
+import { NewItemScreen } from "./features/items/NewItemScreen";
+import { startEdit, getEditing } from "./features/items/store";
 import { showBills } from "./features/bills/store";
 import { animate, buzz } from "./lib/motion";
 import {
