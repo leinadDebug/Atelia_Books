@@ -2,13 +2,13 @@ export type Status = 'draft' | 'sent' | 'overdue' | 'paid';
 export type Filter = 'all' | Status;
 export type HintTone = 'info' | 'muted' | 'error' | 'subtle';
 
-export interface Invoice {
+/** Fields shared by every document row (invoices, bills) in the list views. */
+interface DocumentRow<S extends string> {
   id: string;
   number: string;
-  client: string;
   amount: number;
-  status: Status;
-  /** e.g. "Nov 12, 2024 • Due Dec 12" — rendered before the accent text */
+  status: S;
+  /** Secondary line, e.g. "Nov 12, 2024 • Due Dec 12" — rendered before the accent text */
   dateText: string;
   /** Optional emphasised tail (e.g. red "Due Nov 08") */
   accentText?: string;
@@ -16,18 +16,12 @@ export interface Invoice {
   hintTone: HintTone;
 }
 
+export interface Invoice extends DocumentRow<Status> {
+  client: string;
+}
+
 export type BillStatus = 'draft' | 'open' | 'approved' | 'overdue' | 'paid';
 export type BillFilter = 'all' | BillStatus;
-export interface Bill {
-  id: string;
-  number: string;
+export interface Bill extends DocumentRow<BillStatus> {
   vendor: string;
-  amount: number;
-  status: BillStatus;
-  /** Secondary line, e.g. "Nov 01, 2024 • Due Dec 01, 2024". */
-  dateText: string;
-  /** Optional emphasised trailing text appended to `dateText` (e.g. an overdue due date). */
-  accentText?: string;
-  hint: string;
-  hintTone: HintTone;
 }

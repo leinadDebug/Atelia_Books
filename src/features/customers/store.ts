@@ -1,4 +1,5 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
+import { createStore } from '../../store/createStore';
 import { Customer, CustomerForm, CUSTOMERS, CustomerTab } from './data';
 
 export interface CustomerState {
@@ -13,10 +14,7 @@ export interface CustomerState {
   aging: string;
 }
 
-type Listener = () => void;
-const listeners = new Set<Listener>();
-
-let state: CustomerState = {
+const customerStore = createStore<CustomerState>({
   customers: CUSTOMERS,
   selected: CUSTOMERS[0].id,
   checked: new Set(),
@@ -24,21 +22,12 @@ let state: CustomerState = {
   tab: 'all',
   terms: '',
   aging: '',
-};
+});
 
-const subscribe = (l: Listener) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-function set(patch: Partial<CustomerState> | ((s: CustomerState) => Partial<CustomerState>)) {
-  state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
-  listeners.forEach((l) => l());
-}
+const { set } = customerStore;
 
 /** Subscribe to a slice. The selector must return a stable reference (a field, not a fresh array). */
-export function useCustomerStore<T>(selector: (s: CustomerState) => T): T {
-  return useSyncExternalStore(subscribe, () => selector(state), () => selector(state));
-}
+export const useCustomerStore = customerStore.useStore;
 
 export function useVisibleCustomers(): Customer[] {
   const customers = useCustomerStore((s) => s.customers);

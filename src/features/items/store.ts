@@ -1,22 +1,22 @@
-import { useSyncExternalStore } from 'react';
+import { createStore } from '../../store/createStore';
 import { ITEMS, type Item } from './data';
 
-let items: Item[] = ITEMS;
-const subs = new Set<() => void>();
-const emit = () => subs.forEach((f) => f());
+const itemStore = createStore<{ items: Item[]; editing?: Item }>({ items: ITEMS });
+const { getState, set } = itemStore;
 
-let editing: Item | undefined;
-export const getEditing = () => editing;
-export const startEdit = (item?: Item) => { editing = item; }
+export const getEditing = () => getState().editing;
+export const startEdit = (item?: Item) => set({ editing: item });
 
-export const useItems = () =>
-  useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => items);
+export const useItems = () => itemStore.useStore((s) => s.items);
 
 export function upsertItem(item: Item) {
-  items = items.some((i) => i.id === item.id) ? items.map((i) => (i.id === item.id ? item : i)) : [item, ...items];
-  emit();
+  const { items } = getState();
+  set({
+    items: items.some((i) => i.id === item.id)
+      ? items.map((i) => (i.id === item.id ? item : i))
+      : [item, ...items],
+  });
 }
-export const patchItems = (ids: string[], patch: Partial<Item>) => {
-  items = items.map((i) => (ids.includes(i.id) ? { ...i, ...patch } : i));
-  emit();
-};
+
+export const patchItems = (ids: string[], patch: Partial<Item>) =>
+  set((s) => ({ items: s.items.map((i) => (ids.includes(i.id) ? { ...i, ...patch } : i)) }));

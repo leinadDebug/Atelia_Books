@@ -1,4 +1,5 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
+import { createStore } from '../../store/createStore';
 import { VENDORS, type Vendor, type VendorForm, type VendorTab } from './data';
 
 export interface VendorState {
@@ -13,10 +14,7 @@ export interface VendorState {
   aging: string;
 }
 
-type Listener = () => void;
-const listeners = new Set<Listener>();
-
-let state: VendorState = {
+const vendorStore = createStore<VendorState>({
   vendors: VENDORS,
   selected: VENDORS[0].id,
   checked: new Set(),
@@ -24,21 +22,12 @@ let state: VendorState = {
   tab: 'all',
   terms: '',
   aging: '',
-};
+});
 
-const subscribe = (l: Listener) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-function set(patch: Partial<VendorState> | ((s: VendorState) => Partial<VendorState>)) {
-  state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
-  listeners.forEach((l) => l());
-}
+const { set } = vendorStore;
 
 /** Subscribe to a slice. The selector must return a stable reference (a field, not a fresh array). */
-export function useVendorStore<T>(selector: (s: VendorState) => T): T {
-  return useSyncExternalStore(subscribe, () => selector(state), () => selector(state));
-}
+export const useVendorStore = vendorStore.useStore;
 
 export function useVisibleVendors(): Vendor[] {
   const vendors = useVendorStore((s) => s.vendors);
