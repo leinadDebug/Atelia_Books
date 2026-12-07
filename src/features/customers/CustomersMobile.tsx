@@ -27,6 +27,11 @@ import {
   useVisibleCustomers,
 } from "./store";
 import { AgingPill, FilterMenu, money } from "./parts";
+import {
+  ListPills,
+  ListSearchBar,
+  SelectAllBar,
+} from "../../components/list/ListKit";
 
 /** Phone layout: invoice-style list, then a full-screen detail view per customer. */
 export function CustomersMobile({
@@ -121,22 +126,6 @@ function CustomerList({
   const checked = useCustomerStore((s) => s.checked);
   const [filters, setFilters] = useState(false);
 
-  const pillsRef = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    pillsRef.current
-      ?.querySelector<HTMLElement>(".pill.active")
-      ?.scrollIntoView({
-        inline: "center",
-        block: "nearest",
-        behavior: reduceMotion() ? "auto" : "smooth",
-      });
-  }, [tab]);
-
   const outstanding = all.reduce((s, c) => s + Math.max(0, c.balance), 0);
   const overdueCount = all.filter((c) => c.overdue).length;
   const allOn = rows.length > 0 && rows.every((c) => checked.has(c.id));
@@ -202,33 +191,22 @@ function CustomerList({
 
       <div className="mt-4 bg-white rounded-2xl border border-border-hairline shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden">
         <div className="p-3 flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Icon
-                name="search"
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-text-subtle pointer-events-none"
-              />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                type="search"
-                inputMode="search"
-                enterKeyHint="search"
-                placeholder="Search customers"
-                aria-label="Search customers"
-                className="w-full min-h-[48px] bg-surface-container-low rounded-lg pl-10 pr-3 field text-text-primary placeholder:text-text-subtle outline-none focus:bg-white focus:ring-2 focus:ring-focus-ring/30"
-              />
-            </div>
-            <button
-              type="button"
-              aria-label="More filters"
-              aria-expanded={filters}
-              onClick={() => setFilters((v) => !v)}
-              className={`tap flex items-center justify-center rounded-lg pressable ${filters || activeFilters > 0 ? "bg-inverse-surface text-white" : "bg-surface-container-low text-text-muted"}`}
-            >
-              <Icon name="filter_list" className="text-[20px]" />
-            </button>
-          </div>
+          <ListSearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search customers"
+            trailing={
+              <button
+                type="button"
+                aria-label="More filters"
+                aria-expanded={filters}
+                onClick={() => setFilters((v) => !v)}
+                className={`tap flex items-center justify-center rounded-lg pressable ${filters || activeFilters > 0 ? "bg-inverse-surface text-white" : "bg-surface-container-low text-text-muted"}`}
+              >
+                <Icon name="filter_list" className="text-[20px]" />
+              </button>
+            }
+          />
 
           {filters && (
             <div className="pop grid grid-cols-2 gap-2">
@@ -249,49 +227,30 @@ function CustomerList({
             </div>
           )}
 
-          <div
-            ref={pillsRef}
-            className="scroll-x flex items-center gap-2 -mx-3 px-3"
-            role="tablist"
-            aria-label="Filter customers"
-          >
-            {TAB_ORDER.map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                className={`pill ${tab === t ? "active" : ""}`}
-                onClick={() => {
-                  buzz(5);
-                  setTab(t);
-                }}
-              >
-                {TAB_LABELS[t]} {counts[t]}
-              </button>
-            ))}
-          </div>
+          <ListPills
+            ariaLabel="Filter customers"
+            items={TAB_ORDER.map((t) => ({
+              key: t,
+              label: TAB_LABELS[t],
+              count: counts[t],
+            }))}
+            active={tab}
+            onSelect={setTab}
+          />
         </div>
 
-        <div className="px-2 bg-surface-container-low/60 flex items-center justify-between">
-          <label className="flex items-center gap-1 min-h-[48px] px-2 cursor-pointer">
-            <input
-              type="checkbox"
-              className="w-5 h-5 accent-black"
-              checked={allOn}
-              onChange={(e) => {
-                buzz(8);
-                setAllChecked(
-                  rows.map((c) => c.id),
-                  e.target.checked,
-                );
-              }}
-            />
-            <span className="t-meta uppercase tracking-wider text-text-muted pl-2">
-              {picked > 0 ? `${picked} selected` : "Select all"}
-            </span>
-          </label>
-          {picked > 0 ?
+        <SelectAllBar
+          allOn={allOn}
+          picked={picked}
+          shown={rows.length}
+          total={counts.all}
+          onToggleAll={(checked) =>
+            setAllChecked(
+              rows.map((c) => c.id),
+              checked,
+            )
+          }
+          bulk={
             <Menu
               label="Bulk actions"
               triggerClassName="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-muted"
@@ -313,11 +272,8 @@ function CustomerList({
                 },
               ]}
             />
-          : <span className="t-cap text-text-muted pr-2">
-              Showing {rows.length} of {counts.all}
-            </span>
           }
-        </div>
+        />
 
         <ul className="divide-y divide-surface-container-low">
           {rows.map((c) => (
