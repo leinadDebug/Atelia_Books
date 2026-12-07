@@ -1,4 +1,4 @@
-import type { Vendor } from '../../data/vendors';
+import type { Vendor } from './data';
 
 // Shared with the Customers screen
 export { FilterMenu, SectionTitle, iconBtn, money } from '../../features/customers/parts';

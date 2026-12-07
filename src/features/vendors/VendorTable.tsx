@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Icon } from '../../components/Icon';
 import { Menu } from '../../components/ui/Menu';
 import { useToast } from '../../components/Toast';
-import { selectVendor, setAllChecked, toggleChecked, useVendorStore, useVisibleVendors } from '../../store/vendorStore';
+import { selectVendor, setAllChecked, toggleChecked, useVendorStore, useVisibleVendors } from './store';
 import { AgingPill, iconBtn, money } from './parts';
 
 /** `inspectorOpen` hides the secondary columns at ≥1536px, where the wide detail pane sits beside the table. */

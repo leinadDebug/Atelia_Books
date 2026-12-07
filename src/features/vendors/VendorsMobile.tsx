@@ -8,7 +8,7 @@ import {
   TAB_ORDER,
   TERMS,
   type Vendor,
-} from "../../data/vendors";
+} from "./data";
 import { usePanelSwap } from "../../hooks/usePanelSwap";
 import { animate, buzz, reduceMotion } from "../../lib/motion";
 import {
@@ -23,7 +23,7 @@ import {
   useVendorCounts,
   useVendorStore,
   useVisibleVendors,
-} from "../../store/vendorStore";
+} from "./store";
 import { AgingPill, FilterMenu, money } from "./parts";
 
 /** Phone layout: invoice-style list, then a full-screen detail view per vendor. */

@@ -21,7 +21,7 @@ import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
 import { ItemsScreen } from "./features/items/ItemsScreen";
 import { BankingScreen } from "./screens/banking/BankingScreen";
 import { CustomersScreen } from "./features/customers/CustomersScreen";
-import { VendorsScreen } from "./screens/vendors/VendorsScreen";
+import { VendorsScreen } from "./features/vendors/VendorsScreen";
 import { NewItemScreen } from "./features/items/NewItemScreen";
 import { startEdit, getEditing } from "./features/items/store";
 import { showBills } from "./features/bills/store";

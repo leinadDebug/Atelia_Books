@@ -2,8 +2,8 @@ import type { RefObject } from 'react';
 import { Icon } from '../../components/Icon';
 import { Seg } from '../../components/Seg';
 import { useToast } from '../../components/Toast';
-import { AGING_OPTIONS, TAB_LABELS, TAB_ORDER, TERMS, type VendorTab } from '../../data/vendors';
-import { clearChecked, setAging, setSearch, setTab, setTerms, useVendorCounts, useVendorStore } from '../../store/vendorStore';
+import { AGING_OPTIONS, TAB_LABELS, TAB_ORDER, TERMS, type VendorTab } from './data';
+import { clearChecked, setAging, setSearch, setTab, setTerms, useVendorCounts, useVendorStore } from './store';
 import { FilterMenu, SectionTitle } from './parts';
 
 /** Top section of the directory card: view tabs, search, filters and the bulk bar (same spacing as Customers / Items). */

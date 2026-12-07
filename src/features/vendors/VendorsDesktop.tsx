@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
-import { useActiveVendor, useVendorCounts } from "../../store/vendorStore";
+import { useActiveVendor, useVendorCounts } from "./store";
 import { VendorFilters } from "./VendorFilters";
 import { VendorInspector } from "./VendorInspector";
 import { VendorTable } from "./VendorTable";

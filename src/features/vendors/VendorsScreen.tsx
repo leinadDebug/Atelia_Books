@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useToast } from "../../components/Toast";
-import type { VendorForm } from "../../data/vendors";
-import { addVendor } from "../../store/vendorStore";
+import type { VendorForm } from "./data";
+import { addVendor } from "./store";
 import { VendorsDesktop } from "./VendorsDesktop";
 import { VendorsMobile } from "./VendorsMobile";
 import { NewVendorScreen } from "./NewVendorDrawer";

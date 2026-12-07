@@ -1,6 +1,6 @@
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
-import type { Vendor } from "../../data/vendors";
+import type { Vendor } from "./data";
 import { AgingPill, iconBtn, money } from "./parts";
 
 function Card({

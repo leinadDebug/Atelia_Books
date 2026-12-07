@@ -6,7 +6,7 @@ import {
   PAYOUT_METHODS,
   TERMS,
   type VendorForm,
-} from "../../data/vendors";
+} from "./data";
 
 /**
  * Create-vendor document. Same page format as NewInvoiceScreen / NewBillScreen / NewItemScreen:

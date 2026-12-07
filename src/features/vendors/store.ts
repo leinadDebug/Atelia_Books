@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { VENDORS, type Vendor, type VendorForm, type VendorTab } from '../data/vendors';
+import { VENDORS, type Vendor, type VendorForm, type VendorTab } from './data';
 
 export interface VendorState {
   vendors: Vendor[];
