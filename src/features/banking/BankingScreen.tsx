@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { Menu, type MenuItem } from "../../components/ui/Menu";
 import { useToast } from "../../components/Toast";
-import { ACCOUNTS } from "../../data/banking";
+import { ACCOUNTS } from "./data";
 import { AutomationPanel } from "./AutomationPanel";
 import { ConnectedAccounts } from "./ConnectedAccounts";
 import { TreasuryOverview } from "./TreasuryOverview";

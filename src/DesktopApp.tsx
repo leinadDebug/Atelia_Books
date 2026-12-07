@@ -18,7 +18,7 @@ import {
 } from "./features/bills/store";
 import { useInvoiceActions } from "./store/useInvoiceActions";
 import { ItemsScreen } from "./features/items/ItemsScreen";
-import { BankingScreen } from "./screens/banking/BankingScreen";
+import { BankingScreen } from "./features/banking/BankingScreen";
 import { CustomersScreen } from "./features/customers/CustomersScreen";
 import { VendorsScreen } from "./features/vendors/VendorsScreen";
 import { NewItemScreen } from "./features/items/NewItemScreen";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
-import { BANK_AUDIT, RATES, RULES } from "../../data/banking";
+import { BANK_AUDIT, RATES, RULES } from "./data";
 import { buzz } from "../../lib/motion";
 
 type Tab = "rules" | "feeds" | "rates" | "audit";

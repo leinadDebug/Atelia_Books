@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { Menu } from "../../components/ui/Menu";
 import { useToast } from "../../components/Toast";
-import { ACCOUNTS, type BankAccount } from "../../data/banking";
+import { ACCOUNTS, type BankAccount } from "./data";
 
 const iconBtn =
   "min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 inline-flex items-center justify-center rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors";
