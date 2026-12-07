@@ -10,7 +10,7 @@ import { useRipple } from "./hooks/useRipple";
 import { NewInvoiceScreen } from "./screens/invoices/new/NewInvoiceScreen";
 import { NewBillScreen } from "./features/bills/new/NewBillScreen";
 import { BillsScreen } from "./features/bills/BillsScreen";
-import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
+import { DashboardScreen } from "./features/dashboard/DashboardScreen";
 import { clearSelection, useInvoiceStore } from "./features/invoices/store";
 import {
   clearSelection as clearBillSelection,

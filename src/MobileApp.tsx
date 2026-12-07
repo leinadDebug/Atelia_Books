@@ -17,7 +17,7 @@ import { useRipple } from "./hooks/useRipple";
 import { NewInvoiceScreen } from "./screens/invoices/new/NewInvoiceScreen";
 import { NewBillScreen } from "./features/bills/new/NewBillScreen";
 import { BillsScreen } from "./features/bills/BillsScreen";
-import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
+import { DashboardScreen } from "./features/dashboard/DashboardScreen";
 import { ItemsScreen } from "./features/items/ItemsScreen";
 import { BankingScreen } from "./features/banking/BankingScreen";
 import { CustomersScreen } from "./features/customers/CustomersScreen";
