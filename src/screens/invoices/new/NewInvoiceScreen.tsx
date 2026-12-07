@@ -303,17 +303,17 @@ export function NewInvoiceScreen() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center justify-end gap-2 max-w-full">
               <button
                 type="button"
-                className={`${btnSoft} !min-h-9`}
+                className={`${btnSoft} !min-h-9 whitespace-nowrap`}
                 onClick={() => toast("Timesheet log opened for Sprint 44")}
               >
                 Review Logs
               </button>
               <button
                 type="button"
-                className={`${btnPrimary} !min-h-9`}
+                className={`${btnPrimary} !min-h-9 whitespace-nowrap`}
                 onClick={() => {
                   addLine({
                     name: "Sprint 44 — Cloud Migrations",
@@ -354,10 +354,10 @@ export function NewInvoiceScreen() {
                       <span className="w-6 h-6 rounded-full bg-[#0A0A0B] text-white inline-flex items-center justify-center t-meta font-semibold shrink-0">
                         ST
                       </span>
-                      <span className="t-label truncate">
+                      <span className="t-label truncate min-w-0">
                         Stripe Technologies Inc
                       </span>
-                      <span className="t-cap text-text-muted shrink-0">
+                      <span className="t-cap text-text-muted shrink-0 hidden sm:inline">
                         CUST-00918
                       </span>
                     </span>
