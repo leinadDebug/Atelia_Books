@@ -5,7 +5,7 @@ import { useToast } from "../../components/Toast";
 import {
   removeExpenses, selectExpense, setAllChecked, setStatus, toggleChecked,
   useExpenseStore, useVisibleExpenses,
-} from "../../store/expenseStore";
+} from "./store";
 import { StatusPill, iconBtn, money } from "./parts";
 
 export function ExpenseTable({ onOpen }: { onOpen: () => void }) {

@@ -48,7 +48,7 @@ import {
 } from "./features/invoices/store";
 import { useInvoiceActions } from "./store/useInvoiceActions";
 import type { Invoice } from "./types";
-import { ExpensesScreen } from "./screens/expenses/ExpensesScreen";
+import { ExpensesScreen } from "./features/expenses/ExpensesScreen";
 
 type Screen = "list" | "detail";
 

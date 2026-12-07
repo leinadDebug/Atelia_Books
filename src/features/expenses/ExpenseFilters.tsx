@@ -2,11 +2,11 @@ import type { RefObject } from "react";
 import { Icon } from "../../components/Icon";
 import { Seg } from "../../components/Seg";
 import { useToast } from "../../components/Toast";
-import { CATEGORY_NAMES, PAID_NAMES, TAB_LABELS, TAB_ORDER, type ExpenseTab } from "../../data/expenses";
+import { CATEGORY_NAMES, PAID_NAMES, TAB_LABELS, TAB_ORDER, type ExpenseTab } from "./data";
 import {
   clearChecked, setCategory, setPaid, setSearch, setStatus, setTab,
   useExpenseCounts, useExpenseStore,
-} from "../../store/expenseStore";
+} from "./store";
 import { FilterMenu, SectionTitle } from "./parts";
 
 /** Top section of the directory card: view tabs, search, filters and the bulk bar (same spacing as Customers / Vendors / Items). */

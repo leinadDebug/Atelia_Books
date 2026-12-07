@@ -1,5 +1,5 @@
-import type { Expense } from "../../data/expenses";
-import { STATUS_LABEL } from "../../data/expenses";
+import type { Expense } from "./data";
+import { STATUS_LABEL } from "./data";
 
 // Shared with the Customers / Vendors screens
 export { FilterMenu, SectionTitle, iconBtn, money } from "../../features/customers/parts";

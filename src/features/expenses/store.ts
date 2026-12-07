@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import {
   SEED_EXPENSES, TAB_ORDER, initialsOf,
   type Expense, type ExpenseStatus, type ExpenseTab,
-} from "../data/expenses";
+} from "./data";
 
 /** Tiny external store, same API shape as customerStore / vendorStore (selector hook + setters). */
 interface State {

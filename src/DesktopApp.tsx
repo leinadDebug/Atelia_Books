@@ -24,7 +24,7 @@ import { VendorsScreen } from "./features/vendors/VendorsScreen";
 import { NewItemScreen } from "./features/items/NewItemScreen";
 import { startEdit, getEditing } from "./features/items/store";
 import { openNewItem, showItems } from "./features/invoices/store";
-import { ExpensesScreen } from "./screens/expenses/ExpensesScreen";
+import { ExpensesScreen } from "./features/expenses/ExpensesScreen";
 
 /** Desktop layout (>= 1024px): sidebar + top bar + command bar over a list / detail split pane. State comes from the shared store. */
 export default function DesktopApp() {

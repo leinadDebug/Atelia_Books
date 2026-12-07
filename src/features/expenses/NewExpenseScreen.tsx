@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
-import type { NewExpense } from "../../store/expenseStore";
+import type { NewExpense } from "./store";
 import { formatMoney } from "../../lib/motion";
 import { BulkSections } from "./form/BulkExpense";
 import { mileageTotals, singleTotals } from "./form/calc";
 import {
   ACCOUNTS, APPROVAL_THRESHOLD, BULK_DEFAULTS, BULK_ROWS, CUSTOMERS, MODES, PAID_THROUGH, PAYEES, PAY_METHODS, VENDORS, blankForm,
   type ExpenseForm, type Mode,
-} from "../../data/expenses";
+} from "./data";
 import { MileageSections } from "./form/MileageExpense";
 import { SingleExpenseSections, type Errors } from "./form/SingleExpense";
 import { Pill, Row, SectionTitle, btnPrimary, btnQuiet, btnSoft, card } from "./form/ui";

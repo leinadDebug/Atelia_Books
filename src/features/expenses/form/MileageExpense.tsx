@@ -1,6 +1,6 @@
 import { formatMoney } from "../../../lib/motion";
 import { mileageTotals } from "./calc";
-import { CUSTOMERS, MILEAGE_RATE, PAYEES, PAY_METHODS, VEHICLES, type ExpenseForm } from "../../../data/expenses";
+import { CUSTOMERS, MILEAGE_RATE, PAYEES, PAY_METHODS, VEHICLES, type ExpenseForm } from "../data";
 import type { Errors } from "./SingleExpense";
 import { F, Pill, Select, SectionHead, field, fieldError, section } from "./ui";
 

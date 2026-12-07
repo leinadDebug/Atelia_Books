@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import type { Mode } from "../../data/expenses";
-import { addExpense, type NewExpense } from "../../store/expenseStore";
+import type { Mode } from "./data";
+import { addExpense, type NewExpense } from "./store";
 import { ExpensesDesktop } from "./ExpensesDesktop";
 import { ExpensesMobile } from "./ExpensesMobile";
 import { NewExpenseScreen } from "./NewExpenseScreen";

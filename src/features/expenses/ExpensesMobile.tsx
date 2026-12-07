@@ -9,7 +9,7 @@ import {
   TAB_ORDER,
   type Expense,
   type Mode,
-} from "../../data/expenses";
+} from "./data";
 import { animate, buzz, reduceMotion } from "../../lib/motion";
 import {
   selectExpense,
@@ -24,7 +24,7 @@ import {
   useExpenseCounts,
   useExpenseStore,
   useVisibleExpenses,
-} from "../../store/expenseStore";
+} from "./store";
 import { FilterMenu, StatusPill, money } from "./parts";
 
 /** Phone layout: invoice-style list, then a full-screen detail view per expense. */

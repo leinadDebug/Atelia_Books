@@ -1,4 +1,4 @@
-import { MILEAGE_RATE, TAX_RATES, type ExpenseForm } from "../../../data/expenses";
+import { MILEAGE_RATE, TAX_RATES, type ExpenseForm } from "../data";
 import { num, round2 } from "./ui";
 
 export function singleTotals(f: ExpenseForm) {

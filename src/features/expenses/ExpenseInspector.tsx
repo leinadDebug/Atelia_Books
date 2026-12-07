@@ -1,7 +1,7 @@
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
-import type { Expense } from "../../data/expenses";
-import { setStatus } from "../../store/expenseStore";
+import type { Expense } from "./data";
+import { setStatus } from "./store";
 import { StatusPill, iconBtn, money } from "./parts";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {

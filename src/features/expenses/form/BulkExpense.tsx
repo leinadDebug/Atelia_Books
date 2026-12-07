@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Icon } from "../../../components/Icon";
 import { formatMoney } from "../../../lib/motion";
-import { BULK_DEFAULTS, BULK_DUPES, BULK_RULES, type BulkRow, type ExpenseForm } from "../../../data/expenses";
+import { BULK_DEFAULTS, BULK_DUPES, BULK_RULES, type BulkRow, type ExpenseForm } from "../data";
 import type { Errors } from "./SingleExpense";
 import { F, Pill, Select, SectionHead, btnSoft, section } from "./ui";
 

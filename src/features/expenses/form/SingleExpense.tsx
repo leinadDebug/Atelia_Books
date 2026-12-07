@@ -4,7 +4,7 @@ import { singleTotals } from "./calc";
 import {
   ACCOUNTS, CUSTOMERS, PAID_THROUGH, PROJECTS, TAX_METHODS, TAX_RATES, VENDORS,
   type ExpenseForm,
-} from "../../../data/expenses";
+} from "../data";
 import { F, Pill, Select, SectionHead, field, fieldError, section } from "./ui";
 
 export type Errors = Partial<Record<"amount" | "account" | "paidThrough" | "miles" | "payee" | "bulk", string>>;

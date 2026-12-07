@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
-import type { Mode } from "../../data/expenses";
-import { useActiveExpense, useExpenseCounts } from "../../store/expenseStore";
+import type { Mode } from "./data";
+import { useActiveExpense, useExpenseCounts } from "./store";
 import { ExpenseFilters } from "./ExpenseFilters";
 import { ExpenseInspector } from "./ExpenseInspector";
 import { ExpenseTable } from "./ExpenseTable";
