@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useToast } from '../components/Toast';
 import { buzz } from '../lib/motion';
 import type { Invoice } from '../types';
-import { clearSelection, getState, replay, setStatus } from './invoiceStore';
+import { clearSelection, getState, replay, setStatus } from '../features/invoices/store';
 
 /** Store actions that also surface a toast. Shared by the mobile and desktop layouts. */
 export function useInvoiceActions() {

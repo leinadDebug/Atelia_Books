@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DETAIL, DETAIL_TABS, STATUS_BADGE } from '../../data/invoices';
+import { DETAIL, DETAIL_TABS, STATUS_BADGE } from '../../features/invoices/data';
 import { usePanelSwap } from '../../hooks/usePanelSwap';
 import { useSendEmail } from '../../hooks/useSendEmail';
 import { buzz, formatMoney, reduceMotion } from '../../lib/motion';
-import { setDetailTab, useActiveInvoice, useInvoiceStore } from '../../store/invoiceStore';
+import { setDetailTab, useActiveInvoice, useInvoiceStore } from '../../features/invoices/store';
 import { useInvoiceActions } from '../../store/useInvoiceActions';
 import { AuditPanel, FilesPanel, PaymentsPanel } from '../DetailPanels';
 import { Icon } from '../Icon';

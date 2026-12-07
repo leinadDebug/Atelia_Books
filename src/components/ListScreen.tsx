@@ -1,8 +1,8 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
-import { FILTER_META, METRICS, PILL_ORDER } from '../data/invoices';
+import { FILTER_META, METRICS, PILL_ORDER } from '../features/invoices/data';
 import { useCountUp } from '../hooks/useCountUp';
 import { buzz, formatMoney, reduceMotion } from '../lib/motion';
-import { openNewInvoice } from '../store/invoiceStore';
+import { openNewInvoice } from '../features/invoices/store';
 import type { Filter, Invoice } from '../types';
 import { Icon } from './Icon';
 import { InvoiceRow } from './InvoiceRow';

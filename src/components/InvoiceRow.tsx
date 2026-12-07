@@ -1,7 +1,7 @@
 import { PointerEvent as ReactPointerEvent, useEffect, useRef } from 'react';
 import { useBadgePop } from '../hooks/useBadgePop';
 import { useStaggerIn } from '../hooks/useStaggerIn';
-import { HINT_CLASS, STATUS_BADGE } from '../data/invoices';
+import { HINT_CLASS, STATUS_BADGE } from '../features/invoices/data';
 import { EASE, buzz, formatMoney } from '../lib/motion';
 import type { Invoice } from '../types';
 import { Icon } from './Icon';

@@ -1,8 +1,8 @@
 import { RefObject, useEffect, useRef } from 'react';
-import { DETAIL, DETAIL_TABS, STATUS_BADGE } from '../data/invoices';
+import { DETAIL, DETAIL_TABS, STATUS_BADGE } from '../features/invoices/data';
 import { usePanelSwap } from '../hooks/usePanelSwap';
 import { buzz, formatMoney, reduceMotion } from '../lib/motion';
-import type { DetailTab } from '../store/invoiceStore';
+import type { DetailTab } from '../features/invoices/store';
 import type { Invoice } from '../types';
 import { AuditPanel, FilesPanel, PaymentsPanel } from './DetailPanels';
 import { Icon } from './Icon';

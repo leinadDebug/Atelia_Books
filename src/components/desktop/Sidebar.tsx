@@ -1,4 +1,4 @@
-import { LOGO_URL, NAV } from "../../data/invoices";
+import { LOGO_URL, NAV } from "../../data/chrome";
 import { showBills } from "../../store/billStore";
 import {
   setNav,
@@ -10,7 +10,7 @@ import {
   showInvoices,
   useInvoiceStore,
   showExpenses,
-} from "../../store/invoiceStore";
+} from "../../features/invoices/store";
 
 import { Icon } from "../Icon";
 

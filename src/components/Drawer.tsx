@@ -1,4 +1,4 @@
-import { LOGO_URL, NAV } from '../data/invoices';
+import { LOGO_URL, NAV } from '../data/chrome';
 import { Overlay, usePanelDrag } from '../hooks/useOverlay';
 import { Icon } from './Icon';
 

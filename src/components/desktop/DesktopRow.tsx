@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { HINT_CLASS } from '../../data/invoices';
+import { HINT_CLASS } from '../../features/invoices/data';
 import { useBadgePop } from '../../hooks/useBadgePop';
 import { useStaggerIn } from '../../hooks/useStaggerIn';
 import { buzz, formatMoney } from '../../lib/motion';

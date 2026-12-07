@@ -11,7 +11,7 @@ import { NewInvoiceScreen } from "./screens/invoices/new/NewInvoiceScreen";
 import { NewBillScreen } from "./screens/bills/new/NewBillScreen";
 import { BillsScreen } from "./screens/bills/BillsScreen";
 import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
-import { clearSelection, useInvoiceStore } from "./store/invoiceStore";
+import { clearSelection, useInvoiceStore } from "./features/invoices/store";
 import {
   clearSelection as clearBillSelection,
   useBillStore,
@@ -23,7 +23,7 @@ import { CustomersScreen } from "./screens/customers/CustomersScreen";
 import { VendorsScreen } from "./screens/vendors/VendorsScreen";
 import { NewItemScreen } from "./screens/items/NewItemScreen";
 import { startEdit, getEditing } from "./store/itemStore";
-import { openNewItem, showItems } from "./store/invoiceStore";
+import { openNewItem, showItems } from "./features/invoices/store";
 import { ExpensesScreen } from "./screens/expenses/ExpensesScreen";
 
 /** Desktop layout (>= 1024px): sidebar + top bar + command bar over a list / detail split pane. State comes from the shared store. */

@@ -1,4 +1,4 @@
-import { DETAIL } from '../data/invoices';
+import { DETAIL } from '../features/invoices/data';
 import { Icon } from './Icon';
 
 /* Tab panels that are identical on mobile and desktop. */

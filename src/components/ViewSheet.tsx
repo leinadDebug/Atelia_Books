@@ -1,4 +1,4 @@
-import { FILTER_META, SHEET_ORDER } from '../data/invoices';
+import { FILTER_META, SHEET_ORDER } from '../features/invoices/data';
 import { Overlay, usePanelDrag } from '../hooks/useOverlay';
 import type { Filter } from '../types';
 

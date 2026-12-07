@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AVATAR_URL } from '../data/invoices';
+import { AVATAR_URL } from '../data/chrome';
 import { animate } from '../lib/motion';
 import { Icon } from './Icon';
 

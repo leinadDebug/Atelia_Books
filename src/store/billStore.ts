@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { BILLS } from '../data/bills';
 import type { Bill, BillFilter, BillStatus } from '../types';
 import { createStore } from './createStore';
-import { openNewBill as syncOpenNewBill, showBills as syncShowBills } from './invoiceStore';
+import { openNewBill as syncOpenNewBill, showBills as syncShowBills } from '../features/invoices/store';
 
 export type BillDetailTab = 'preview' | 'payments' | 'audit' | 'files';
 

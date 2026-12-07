@@ -21,7 +21,7 @@ import {
   useBillStore,
   useVisibleBills,
 } from "../../store/billStore";
-import { openNewBill } from "../../store/invoiceStore";
+import { openNewBill } from "../../features/invoices/store";
 import { BillDocumentPreview } from "./BillDocumentPreview";
 
 /** Phone layout for Bills: mirrors the invoice ListScreen, with a full-screen detail view per bill. */

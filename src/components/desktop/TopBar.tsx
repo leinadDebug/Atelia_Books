@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AVATAR_URL } from '../../data/invoices';
+import { AVATAR_URL } from '../../data/chrome';
 import { openNewBill } from '../../store/billStore';
-import { openNewInvoice } from '../../store/invoiceStore';
+import { openNewInvoice } from '../../features/invoices/store';
 import { Icon } from '../Icon';
 import { MenuPanel, useDismiss } from '../ui/Popover';
 

@@ -45,7 +45,7 @@ import {
   useInvoiceStore,
   useVisibleInvoices,
   showExpenses,
-} from "./store/invoiceStore";
+} from "./features/invoices/store";
 import { useInvoiceActions } from "./store/useInvoiceActions";
 import type { Invoice } from "./types";
 import { ExpensesScreen } from "./screens/expenses/ExpensesScreen";

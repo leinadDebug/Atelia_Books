@@ -1,4 +1,4 @@
-import { DETAIL } from '../../data/invoices';
+import { DETAIL } from '../../features/invoices/data';
 import type { Invoice } from '../../types';
 import { Icon } from '../Icon';
 

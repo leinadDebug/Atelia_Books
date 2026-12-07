@@ -1,8 +1,8 @@
-import { FILTER_META, PILL_ORDER, STATUS_BADGE } from '../../data/invoices';
+import { FILTER_META, PILL_ORDER, STATUS_BADGE } from '../../features/invoices/data';
 import { buzz } from '../../lib/motion';
 import {
   setActive, setFilter, toggleAll, toggleSelected, useInvoiceStore, useVisibleInvoices,
-} from '../../store/invoiceStore';
+} from '../../features/invoices/store';
 import { useInvoiceActions } from '../../store/useInvoiceActions';
 import { Icon } from '../Icon';
 import type { DesktopRowData } from './DesktopRow';

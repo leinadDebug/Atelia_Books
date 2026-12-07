@@ -5,7 +5,7 @@ import { Seg } from "../../components/Seg";
 import { useToast } from "../../components/Toast";
 import { useCountUp } from "../../hooks/useCountUp";
 import { formatMoney } from "../../lib/motion";
-import { setNav, showInvoices } from "../../store/invoiceStore";
+import { setNav, showInvoices } from "../../features/invoices/store";
 
 /**
  * Responsive Dashboard — one spacing rhythm (16px phone / 24px desktop), one card style,

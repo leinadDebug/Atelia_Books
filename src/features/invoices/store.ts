@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { INVOICES } from '../data/invoices';
-import type { Filter, Invoice, Status } from '../types';
-import { createStore } from './createStore';
+import type { Filter, Invoice, Status } from '../../types';
+import { createStore } from '../../store/createStore';
+import { INVOICES } from './data';
 
 export type DetailTab = 'preview' | 'payments' | 'audit' | 'files';
 
