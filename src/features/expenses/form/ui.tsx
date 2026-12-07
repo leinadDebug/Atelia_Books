@@ -1,16 +1,11 @@
 import type { ReactNode } from "react";
 import { Icon } from "../../../components/Icon";
+import { SectionTitle, btnPrimary, btnQuiet, btnSoft, field } from "../../../components/form/FormKit";
+
+export { SectionTitle, btnPrimary, btnQuiet, btnSoft, field };
 
 /** Shared building blocks for the expense form (same tokens as NewBill / NewItem / NewCustomer). */
-export const field =
-  "w-full min-h-11 lg:min-h-10 px-3 rounded-lg bg-surface-container-low text-text-primary field outline-none focus:bg-white focus:ring-2 focus:ring-focus-ring/30";
 export const fieldError = "ring-2 ring-error/40 bg-error-container/20";
-export const btnQuiet =
-  "min-h-11 lg:min-h-10 px-3.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-hover font-semibold text-[14px] inline-flex items-center justify-center gap-1.5 transition-colors";
-export const btnSoft =
-  "min-h-11 lg:min-h-10 px-3.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-text-primary font-semibold text-[14px] inline-flex items-center justify-center gap-1.5 transition-colors";
-export const btnPrimary =
-  "min-h-11 lg:min-h-10 px-4 rounded-lg bg-[#0A0A0B] text-white hover:bg-inverse-surface font-semibold text-[14px] inline-flex items-center justify-center gap-2 transition-colors";
 export const section = "p-4 sm:p-6 lg:p-8 border-b border-border-hairline";
 export const card =
   "rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-border-hairline overflow-hidden";
@@ -20,15 +15,6 @@ export const num = (s: string | number) => {
   return Number.isFinite(n) ? n : 0;
 };
 export const round2 = (n: number) => Math.round(n * 100) / 100;
-
-export function SectionTitle({ icon, children }: { icon: string; children: string }) {
-  return (
-    <div className="flex items-center gap-2 min-w-0">
-      <Icon name={icon} className="text-[20px] text-text-muted" />
-      <h2 className="t-title text-text-primary font-semibold truncate">{children}</h2>
-    </div>
-  );
-}
 
 /** Section header row: title on the left, optional hint/badge on the right, hairline below. */
 export function SectionHead({ icon, title, aside }: { icon: string; title: string; aside?: ReactNode }) {
