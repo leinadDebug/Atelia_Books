@@ -4,7 +4,7 @@ import {
   creditAvailable,
   creditUsed,
   type Customer,
-} from "../../data/customers";
+} from "./data";
 import { AgingPill, iconBtn, money } from "./parts";
 
 /** Desktop right-hand pane. Below 1280px it floats over the list instead of squeezing the table. */

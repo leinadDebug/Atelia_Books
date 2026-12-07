@@ -1,4 +1,4 @@
-export { TERMS, AGING_OPTIONS } from './customers';
+export { TERMS, AGING_OPTIONS } from '../features/customers/data';
 
 export type VendorTab = 'all' | 'active' | 'overdue' | 'taxid' | 'inactive';
 

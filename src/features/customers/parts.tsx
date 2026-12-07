@@ -1,7 +1,7 @@
 import { Icon } from "../../components/Icon";
 import { Menu } from "../../components/ui/Menu";
 import { formatMoney } from "../../lib/motion";
-import type { Customer } from "../../data/customers";
+import type { Customer } from "./data";
 
 export const iconBtn =
   "min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 inline-flex items-center justify-center rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors";

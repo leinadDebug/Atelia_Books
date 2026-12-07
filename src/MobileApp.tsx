@@ -20,7 +20,7 @@ import { BillsScreen } from "./features/bills/BillsScreen";
 import { DashboardScreen } from "./screens/dashboard/DashboardScreen";
 import { ItemsScreen } from "./features/items/ItemsScreen";
 import { BankingScreen } from "./screens/banking/BankingScreen";
-import { CustomersScreen } from "./screens/customers/CustomersScreen";
+import { CustomersScreen } from "./features/customers/CustomersScreen";
 import { VendorsScreen } from "./screens/vendors/VendorsScreen";
 import { NewItemScreen } from "./features/items/NewItemScreen";
 import { startEdit, getEditing } from "./features/items/store";

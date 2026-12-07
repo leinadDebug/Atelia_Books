@@ -6,7 +6,7 @@ import {
   TAX_TREATMENTS,
   TERMS,
   type CustomerForm,
-} from "../../data/customers";
+} from "./data";
 
 /**
  * Create-customer document. Same page format as NewInvoiceScreen / NewBillScreen / NewItemScreen:

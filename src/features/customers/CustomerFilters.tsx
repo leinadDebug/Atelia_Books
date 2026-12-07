@@ -8,7 +8,7 @@ import {
   TAB_ORDER,
   TERMS,
   type CustomerTab,
-} from "../../data/customers";
+} from "./data";
 import {
   clearChecked,
   setAging,
@@ -17,7 +17,7 @@ import {
   setTerms,
   useCustomerCounts,
   useCustomerStore,
-} from "../../store/customerStore";
+} from "./store";
 import { FilterMenu, SectionTitle } from "./parts";
 
 /** Top section of the directory card: view tabs, search, filters and the bulk bar (same spacing as the Items catalog). */

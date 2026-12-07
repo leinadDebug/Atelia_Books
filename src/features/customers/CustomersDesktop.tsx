@@ -7,7 +7,7 @@ import { CustomerTable } from "./CustomerTable";
 import {
   useActiveCustomer,
   useCustomerCounts,
-} from "../../store/customerStore";
+} from "./store";
 
 export function CustomersDesktop({ onNew }: { onNew: () => void }) {
   const { toast } = useToast();

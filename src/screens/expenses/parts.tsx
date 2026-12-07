@@ -2,7 +2,7 @@ import type { Expense } from "../../data/expenses";
 import { STATUS_LABEL } from "../../data/expenses";
 
 // Shared with the Customers / Vendors screens
-export { FilterMenu, SectionTitle, iconBtn, money } from "../customers/parts";
+export { FilterMenu, SectionTitle, iconBtn, money } from "../../features/customers/parts";
 
 const TONE: Record<Expense["status"], string> = {
   draft: "bg-surface-container text-text-muted",

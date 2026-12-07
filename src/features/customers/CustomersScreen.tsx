@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useToast } from "../../components/Toast";
-import type { CustomerForm } from "../../data/customers";
-import { addCustomer } from "../../store/customerStore";
+import type { CustomerForm } from "./data";
+import { addCustomer } from "./store";
 import { CustomersDesktop } from "./CustomersDesktop";
 import { CustomersMobile } from "./CustomersMobile";
 import { NewCustomerScreen } from "./NewCustomerDrawer";

@@ -10,7 +10,7 @@ import {
   creditAvailable,
   creditUsed,
   type Customer,
-} from "../../data/customers";
+} from "./data";
 import { usePanelSwap } from "../../hooks/usePanelSwap";
 import { animate, buzz, reduceMotion } from "../../lib/motion";
 import {
@@ -25,7 +25,7 @@ import {
   useCustomerCounts,
   useCustomerStore,
   useVisibleCustomers,
-} from "../../store/customerStore";
+} from "./store";
 import { AgingPill, FilterMenu, money } from "./parts";
 
 /** Phone layout: invoice-style list, then a full-screen detail view per customer. */

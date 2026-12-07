@@ -8,7 +8,7 @@ import {
   toggleChecked,
   useCustomerStore,
   useVisibleCustomers,
-} from "../../store/customerStore";
+} from "./store";
 import { AgingPill, iconBtn, money } from "./parts";
 
 export function CustomerTable({ onOpen }: { onOpen: () => void }) {

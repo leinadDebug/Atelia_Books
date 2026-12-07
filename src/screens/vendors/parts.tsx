@@ -1,7 +1,7 @@
 import type { Vendor } from '../../data/vendors';
 
 // Shared with the Customers screen
-export { FilterMenu, SectionTitle, iconBtn, money } from '../customers/parts';
+export { FilterMenu, SectionTitle, iconBtn, money } from '../../features/customers/parts';
 
 export function AgingPill({ v, note = false }: { v: Pick<Vendor, 'overdue' | 'aging' | 'agingNote'>; note?: boolean }) {
   return (

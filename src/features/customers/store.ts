@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { Customer, CustomerForm, CUSTOMERS, CustomerTab } from '../data/customers';
+import { Customer, CustomerForm, CUSTOMERS, CustomerTab } from './data';
 
 export interface CustomerState {
   customers: Customer[];
