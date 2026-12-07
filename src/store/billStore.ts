@@ -1,6 +1,7 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import { BILLS } from '../data/bills';
 import type { Bill, BillFilter, BillStatus } from '../types';
+import { createStore } from './createStore';
 import { openNewBill as syncOpenNewBill, showBills as syncShowBills } from './invoiceStore';
 
 export type BillDetailTab = 'preview' | 'payments' | 'audit' | 'files';
@@ -22,11 +23,7 @@ export interface BillState {
     countKey: number;
 }
 
-/* ---------- tiny external store (no dependency) ---------- */
-type Listener = () => void;
-const listeners = new Set<Listener>();
-
-let state: BillState = {
+const store = createStore<BillState>({
     bills: BILLS,
     filter: 'all',
     selected: new Set(),
@@ -36,22 +33,11 @@ let state: BillState = {
     screen: 'bills',
     staggerKey: 0,
     countKey: 0,
-};
+});
 
-export const getState = (): BillState => state;
-const subscribe = (l: Listener) => {
-    listeners.add(l);
-    return () => listeners.delete(l);
-};
-function set(patch: Partial<BillState> | ((s: BillState) => Partial<BillState>)) {
-    state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
-    listeners.forEach((l) => l());
-}
-
-/** Subscribe to a slice. The selector must return a stable reference (a field, not a fresh array). */
-export function useBillStore<T>(selector: (s: BillState) => T): T {
-    return useSyncExternalStore(subscribe, () => selector(state), () => selector(state));
-}
+export const getState = store.getState;
+const set = store.set;
+export const useBillStore = store.useStore;
 
 /** Bills matching the current filter. */
 export function useVisibleBills(): Bill[] {

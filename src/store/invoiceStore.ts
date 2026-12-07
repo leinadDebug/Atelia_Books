@@ -1,6 +1,7 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import { INVOICES } from '../data/invoices';
 import type { Filter, Invoice, Status } from '../types';
+import { createStore } from './createStore';
 
 export type DetailTab = 'preview' | 'payments' | 'audit' | 'files';
 
@@ -21,11 +22,7 @@ export interface InvoiceState {
   countKey: number;
 }
 
-/* ---------- tiny external store (no dependency) ---------- */
-type Listener = () => void;
-const listeners = new Set<Listener>();
-
-let state: InvoiceState = {
+const store = createStore<InvoiceState>({
   invoices: INVOICES,
   filter: 'all',
   selected: new Set(),
@@ -35,22 +32,11 @@ let state: InvoiceState = {
   screen: 'dashboard',
   staggerKey: 0,
   countKey: 0,
-};
+});
 
-export const getState = (): InvoiceState => state;
-const subscribe = (l: Listener) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-function set(patch: Partial<InvoiceState> | ((s: InvoiceState) => Partial<InvoiceState>)) {
-  state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
-  listeners.forEach((l) => l());
-}
-
-/** Subscribe to a slice. The selector must return a stable reference (a field, not a fresh array). */
-export function useInvoiceStore<T>(selector: (s: InvoiceState) => T): T {
-  return useSyncExternalStore(subscribe, () => selector(state), () => selector(state));
-}
+export const getState = store.getState;
+const set = store.set;
+export const useInvoiceStore = store.useStore;
 
 /** Invoices matching the current filter. */
 export function useVisibleInvoices(): Invoice[] {
@@ -100,7 +86,6 @@ export const showCustomers = () => set({ screen: 'customers', activeNav: 'Custom
 export const showBanking = () => set({ screen: 'banking', activeNav: 'Banking' });
 export const showItems = () => set({ screen: 'items', activeNav: 'Items' });
 export const openNewItem = () => set({ screen: 'new-item', activeNav: 'Items' });
-export const openExpense = () => set({ screen: 'expenses', activeNav: 'Expenses' })
 export const showExpenses = () => set({ screen: 'expenses', activeNav: 'Expenses' });
 
 /** Insert or replace an invoice created from the new-invoice screen, then show it in the list. */

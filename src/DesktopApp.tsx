@@ -23,7 +23,7 @@ import { CustomersScreen } from "./screens/customers/CustomersScreen";
 import { VendorsScreen } from "./screens/vendors/VendorsScreen";
 import { NewItemScreen } from "./screens/items/NewItemScreen";
 import { startEdit, getEditing } from "./store/itemStore";
-import { openNewItem, showItems /* , … */ } from "./store/invoiceStore";
+import { openNewItem, showItems } from "./store/invoiceStore";
 import { ExpensesScreen } from "./screens/expenses/ExpensesScreen";
 
 /** Desktop layout (>= 1024px): sidebar + top bar + command bar over a list / detail split pane. State comes from the shared store. */
