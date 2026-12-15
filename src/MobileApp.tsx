@@ -32,13 +32,13 @@ import {
   setActive,
   setDetailTab,
   setFilter,
-  setNav,
   showBanking,
   showCustomers,
   showVendors,
   showDashboard,
   showInvoices,
   showItems,
+  showWorkspace,
   toggleAll,
   toggleSelected,
   useActiveInvoice,
@@ -49,6 +49,7 @@ import {
 import { useInvoiceActions } from "./store/useInvoiceActions";
 import type { Invoice } from "./types";
 import { ExpensesScreen } from "./features/expenses/ExpensesScreen";
+import { FinancialWorkspaceScreen } from "./features/workspaces/FinancialWorkspaceScreen";
 
 type Screen = "list" | "detail";
 
@@ -74,7 +75,8 @@ export default function MobileApp() {
     appScreen === "banking" ||
     appScreen === "customers" ||
     appScreen === "vendors" ||
-    appScreen === "expenses";
+    appScreen === "expenses" ||
+    appScreen === "workspace";
   const fullScreenForm =
     appScreen === "new-invoice" ||
     appScreen === "new-bill" ||
@@ -278,7 +280,7 @@ export default function MobileApp() {
           else if (label === "Customers") showCustomers();
           else if (label === "Expenses") showExpenses();
           else if (label === "Vendors") showVendors();
-          else setNav(label);
+          else showWorkspace(label);
           window.scrollTo(0, 0);
           window.setTimeout(() => drawer.setOpen(false), 120);
         }}
@@ -322,6 +324,8 @@ export default function MobileApp() {
           <BankingScreen />
         : appScreen === "expenses" ?
           <ExpensesScreen mobile />
+        : appScreen === "workspace" ?
+          <FinancialWorkspaceScreen />
         : appScreen === "new-item" ?
           <NewItemScreen item={getEditing()} onDone={showItems} />
         : <>

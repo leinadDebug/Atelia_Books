@@ -10,6 +10,7 @@ import {
   showInvoices,
   useInvoiceStore,
   showExpenses,
+  showWorkspace,
 } from "../../features/invoices/store";
 
 import { Icon } from "../Icon";
@@ -71,6 +72,7 @@ export function Sidebar() {
                   else if (item.label === "Customers") showCustomers();
                   else if (item.label === "Vendors") showVendors();
                   else if (item.label === "Expenses") showExpenses();
+                  else showWorkspace(item.label);
                 }}
               >
                 <Icon name={item.icon} />

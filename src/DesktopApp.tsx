@@ -25,6 +25,7 @@ import { NewItemScreen } from "./features/items/NewItemScreen";
 import { startEdit, getEditing } from "./features/items/store";
 import { openNewItem, showItems } from "./features/invoices/store";
 import { ExpensesScreen } from "./features/expenses/ExpensesScreen";
+import { FinancialWorkspaceScreen } from "./features/workspaces/FinancialWorkspaceScreen";
 
 /** Desktop layout (>= 1024px): sidebar + top bar + command bar over a list / detail split pane. State comes from the shared store. */
 export default function DesktopApp() {
@@ -64,6 +65,7 @@ export default function DesktopApp() {
     "customers",
     "vendors",
     "expenses",
+    "workspace",
   ].includes(screen);
 
   return (
@@ -120,6 +122,8 @@ export default function DesktopApp() {
             </div>
           : screen === "bills" ?
             <BillsScreen />
+          : screen === "workspace" ?
+            <div className="flex-1 overflow-y-auto"><FinancialWorkspaceScreen /></div>
           : <>
               <CommandBar />
               <div className="flex-1 min-h-0 grid grid-cols-12 gap-4">

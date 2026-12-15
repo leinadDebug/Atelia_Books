@@ -6,7 +6,7 @@ import { INVOICES } from './data';
 export type DetailTab = 'preview' | 'payments' | 'audit' | 'files';
 
 /** The invoices workspace is the app home. Creating an invoice is a separate screen. */
-export type AppScreen = 'invoices' | 'new-invoice' | 'dashboard' | 'bills' | 'new-bill' | 'items' | 'new-item' | 'banking' | 'customers' | 'vendors' | 'expenses' | 'new-expense';
+export type AppScreen = 'invoices' | 'new-invoice' | 'dashboard' | 'bills' | 'new-bill' | 'items' | 'new-item' | 'banking' | 'customers' | 'vendors' | 'expenses' | 'new-expense' | 'workspace';
 
 export interface InvoiceState {
   invoices: Invoice[];
@@ -87,6 +87,7 @@ export const showBanking = () => set({ screen: 'banking', activeNav: 'Banking' }
 export const showItems = () => set({ screen: 'items', activeNav: 'Items' });
 export const openNewItem = () => set({ screen: 'new-item', activeNav: 'Items' });
 export const showExpenses = () => set({ screen: 'expenses', activeNav: 'Expenses' });
+export const showWorkspace = (activeNav: string) => set({ screen: 'workspace', activeNav });
 
 /** Insert or replace an invoice created from the new-invoice screen, then show it in the list. */
 export const upsertInvoice = (invoice: Invoice) =>
