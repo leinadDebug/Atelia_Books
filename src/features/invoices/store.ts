@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Filter, Invoice, Status } from '../../types';
 import { createStore } from '../../store/createStore';
+import { bindOrganizationData } from '../../store/organizationPersistence';
 import { INVOICES } from './data';
 
 export type DetailTab = 'preview' | 'payments' | 'audit' | 'files';
@@ -33,6 +34,7 @@ const store = createStore<InvoiceState>({
   staggerKey: 0,
   countKey: 0,
 });
+bindOrganizationData(store, 'invoices', ['invoices']);
 
 export const getState = store.getState;
 const set = store.set;
@@ -88,6 +90,26 @@ export const showItems = () => set({ screen: 'items', activeNav: 'Items' });
 export const openNewItem = () => set({ screen: 'new-item', activeNav: 'Items' });
 export const showExpenses = () => set({ screen: 'expenses', activeNav: 'Expenses' });
 export const showWorkspace = (activeNav: string) => set({ screen: 'workspace', activeNav });
+export const openNewSalesOrder = () => {
+  try {
+    window.localStorage.setItem("books-enterprise-new-sales-order-v1", "1");
+  } catch {
+    // Opening the workspace does not depend on browser storage.
+  }
+  showWorkspace("Sales Orders");
+};
+
+export const openRecordPayment = (invoiceId?: string) => {
+  const invoice = store.getState().invoices.find((entry) => entry.id === invoiceId);
+  if (invoice && typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem("books-enterprise-payment-draft-v1", JSON.stringify({ invoice: invoice.number, customer: invoice.client }));
+    } catch {
+      // Payment entry remains available if browser storage is blocked.
+    }
+  }
+  showWorkspace("Payments Received");
+};
 
 /** Insert or replace an invoice created from the new-invoice screen, then show it in the list. */
 export const upsertInvoice = (invoice: Invoice) =>
@@ -104,5 +126,12 @@ export const upsertInvoice = (invoice: Invoice) =>
 
 export const setStatus = (id: string, status: Status) =>
   set((s) => ({ invoices: s.invoices.map((i) => (i.id === id ? { ...i, status } : i)) }));
+
+export const recordInvoicePayment = (id: string, amount: number) =>
+  set((s) => ({ invoices: s.invoices.map((invoice) => {
+    if (invoice.id !== id || !Number.isFinite(amount) || amount <= 0) return invoice;
+    const paidAmount = Math.min(invoice.amount, (invoice.paidAmount ?? 0) + amount);
+    return { ...invoice, paidAmount, status: paidAmount >= invoice.amount ? "paid" as const : invoice.status };
+  }) }));
 
 export const replay = () => set((s) => ({ staggerKey: s.staggerKey + 1, countKey: s.countKey + 1 }));

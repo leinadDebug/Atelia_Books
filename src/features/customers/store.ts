@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { createStore } from '../../store/createStore';
+import { bindOrganizationData } from '../../store/organizationPersistence';
 import { Customer, CustomerForm, CUSTOMERS, CustomerTab } from './data';
 
 export interface CustomerState {
@@ -23,6 +24,7 @@ const customerStore = createStore<CustomerState>({
   terms: '',
   aging: '',
 });
+bindOrganizationData(customerStore, 'customers', ['customers']);
 
 const { set } = customerStore;
 

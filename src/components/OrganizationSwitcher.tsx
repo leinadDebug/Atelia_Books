@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { MenuPanel, useDismiss } from "./ui/Popover";
 import {
@@ -110,7 +111,7 @@ export function OrganizationSwitcher({ compact = false }: { compact?: boolean })
         </MenuPanel>
       )}
 
-      {mode && (
+      {mode && createPortal(
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setMode(null); }}>
           <section
             role="dialog"
@@ -182,7 +183,8 @@ export function OrganizationSwitcher({ compact = false }: { compact?: boolean })
               </form>
             )}
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {notice && <div role="status" className="fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-inverse-surface px-4 py-3 t-cap text-white shadow-xl">{notice}</div>}

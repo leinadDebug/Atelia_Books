@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Icon } from "../../components/Icon";
-import { useInvoiceStore } from "../invoices/store";
+import { recordInvoicePayment, showInvoices, showWorkspace, upsertInvoice, useInvoiceStore } from "../invoices/store";
 import { useWorkspace } from "../organizations/store";
+import { useOrganizationValue } from "../../store/useOrganizationValue";
 
 type Payment = { id: number; customer: string; invoice: string; date: string; method: string; amount: number };
 
@@ -79,10 +80,28 @@ function Metric({ label, value, note }: { label: string; value: string; note: st
 
 function PaymentsWorkspace() {
   const organizationId = useWorkspace((state) => state.activeOrganizationId);
-  const [paymentsByOrganization, setPaymentsByOrganization] = useState(readPaymentsByOrganization);
+  const invoices = useInvoiceStore((state) => state.invoices);
+  const [paymentsByOrganization, setPaymentsByOrganization] = useOrganizationValue<Record<string, Payment[]>>("payments-index", readPaymentsByOrganization());
   const payments = paymentsByOrganization[organizationId] ?? samplePayments;
-  const [formOpen, setFormOpen] = useState(false);
+  const totalPayments = payments.reduce((total, payment) => total + payment.amount, 0);
+  const matchedPayments = payments.filter((payment) => invoices.some((invoice) => invoice.number === payment.invoice)).length;
+  const openInvoiceBalance = invoices.reduce((total, invoice) => total + Math.max(0, invoice.amount - (invoice.paidAmount ?? (invoice.status === "paid" ? invoice.amount : 0))), 0);
+  const [paymentDraft] = useState(() => {
+    try {
+      const raw = window.localStorage.getItem("books-enterprise-payment-draft-v1");
+      return raw ? JSON.parse(raw) as { invoice?: string } : {};
+    } catch {
+      return {};
+    }
+  });
+  const [formOpen, setFormOpen] = useState(Boolean(paymentDraft.invoice));
   const [saved, setSaved] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [selectedInvoiceNumber, setSelectedInvoiceNumber] = useState(paymentDraft.invoice ?? invoices.find((invoice) => invoice.status !== "paid")?.number ?? "");
+  const selectedInvoice = invoices.find((invoice) => invoice.number === selectedInvoiceNumber);
+  useEffect(() => {
+    if (paymentDraft.invoice) window.localStorage.removeItem("books-enterprise-payment-draft-v1");
+  }, [paymentDraft.invoice]);
 
   useEffect(() => {
     try {
@@ -101,12 +120,22 @@ function PaymentsWorkspace() {
   const addPayment = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const customer = String(form.get("customer") ?? "").trim();
-    const invoice = String(form.get("invoice") ?? "").trim();
+    const invoiceNumber = String(form.get("invoice") ?? "").trim();
     const amount = Number(form.get("amount"));
-    if (!customer || !invoice || !Number.isFinite(amount) || amount <= 0) return;
-    updatePayments((current) => [{ id: Date.now(), customer, invoice, date: "Today", method: String(form.get("method") ?? "ACH transfer"), amount }, ...current]);
+    const invoice = invoices.find((entry) => entry.number === invoiceNumber);
+    if (!invoice || !Number.isFinite(amount) || amount <= 0) {
+      setFormError("Choose an invoice and enter a valid payment amount.");
+      return;
+    }
+    const balance = Math.max(0, invoice.amount - (invoice.paidAmount ?? (invoice.status === "paid" ? invoice.amount : 0)));
+    if (amount > balance) {
+      setFormError(`Payment exceeds this invoice's remaining balance of ${currency(balance)}.`);
+      return;
+    }
+    recordInvoicePayment(invoice.id, amount);
+    updatePayments((current) => [{ id: Date.now(), customer: invoice.client, invoice: invoice.number, date: new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }), method: String(form.get("method") ?? "ACH transfer"), amount }, ...current]);
     setFormOpen(false);
+    setFormError("");
     setSaved(true);
     window.setTimeout(() => setSaved(false), 3200);
   };
@@ -116,16 +145,17 @@ function PaymentsWorkspace() {
       <WorkspaceHeading title="Payments received" subtitle="Review customer payments and record transfers against open invoices." action={<button type="button" className="btn btn-primary" onClick={() => setFormOpen((open) => !open)}><Icon name="add" className="text-[18px]" /> Record payment</button>} />
       {saved && <p role="status" className="rounded-lg bg-surface-container-low px-4 py-3 t-cap text-text-primary">Payment recorded in this demo workspace.</p>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Metric label="Received this month" value="$84,300.00" note="Across 18 customer payments" />
-        <Metric label="Awaiting deposit" value="$6,400.00" note="2 payments in transit" />
-        <Metric label="Matched to invoices" value="96.8%" note="Reconcile remaining payments" />
+        <Metric label="Payments recorded" value={currency(totalPayments)} note={`Across ${payments.length} customer payments`} />
+        <Metric label="Open invoice balance" value={currency(openInvoiceBalance)} note="Across this organization&apos;s invoices" />
+        <Metric label="Matched to invoices" value={`${matchedPayments} / ${payments.length}`} note="Records linked by invoice number" />
       </div>
       {formOpen && <form onSubmit={addPayment} className="grid gap-3 rounded-xl border border-border-hairline bg-white p-4 sm:grid-cols-5 sm:items-end">
-        <label className="flex flex-col gap-1.5 t-meta text-text-muted">Customer<input required name="customer" maxLength={100} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Company name" /></label>
-        <label className="flex flex-col gap-1.5 t-meta text-text-muted">Invoice<input required name="invoice" maxLength={32} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="INV-1052" /></label>
-        <label className="flex flex-col gap-1.5 t-meta text-text-muted">Amount<input required name="amount" type="number" min="0.01" step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label>
+        <div className="flex flex-col gap-1.5 t-meta text-text-muted"><span>Customer</span><span className="flex min-h-11 items-center rounded-lg bg-surface-container-low px-3 text-text-primary">{selectedInvoice?.client ?? "Choose an invoice"}</span></div>
+        <label className="flex flex-col gap-1.5 t-meta text-text-muted">Invoice<select required name="invoice" value={selectedInvoiceNumber} onChange={(event) => { setSelectedInvoiceNumber(event.target.value); setFormError(""); }} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary"><option value="">Select invoice</option>{invoices.map((invoice) => <option key={invoice.id} value={invoice.number} disabled={invoice.status === "paid"}>{invoice.number} · {invoice.client} · {currency(Math.max(0, invoice.amount - (invoice.paidAmount ?? 0)))}</option>)}</select></label>
+        <label className="flex flex-col gap-1.5 t-meta text-text-muted">Amount<input required name="amount" type="number" min="0.01" max={selectedInvoice ? Math.max(0, selectedInvoice.amount - (selectedInvoice.paidAmount ?? 0)) : undefined} step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label>
         <label className="flex flex-col gap-1.5 t-meta text-text-muted">Method<select name="method" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary"><option>ACH transfer</option><option>Card</option><option>Wire transfer</option><option>Cash</option></select></label>
         <button type="submit" className="btn btn-primary">Save payment</button>
+        {formError && <p role="alert" className="sm:col-span-5 t-cap text-error">{formError}</p>}
       </form>}
       <div className="overflow-hidden rounded-xl border border-border-hairline bg-white">
         <div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Recent payments</h2><span className="t-meta text-text-muted">{payments.length} records</span></div>
@@ -135,20 +165,86 @@ function PaymentsWorkspace() {
   );
 }
 
+type SalesOrder = { number: string; customer: string; reference: string; date: string; amount: number; status: string };
+
+function SalesOrdersWorkspace() {
+  const [orders, setOrders] = useOrganizationValue<SalesOrder[]>("sales-orders", []);
+  const invoices = useInvoiceStore((state) => state.invoices);
+  const [formOpen, setFormOpen] = useState(() => {
+    try {
+      return window.localStorage.getItem("books-enterprise-new-sales-order-v1") === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (formOpen) window.localStorage.removeItem("books-enterprise-new-sales-order-v1");
+  }, [formOpen]);
+  const convertToInvoice = (order: SalesOrder) => {
+    if (order.status === "Invoiced") return;
+    const sequence = Math.max(0, ...invoices.map((invoice) => Number(invoice.number.replace(/\D/g, "")) || 0)) + 1;
+    const invoiceNumber = `INV-${String(sequence).padStart(6, "0")}`;
+    upsertInvoice({ id: `inv-${sequence}`, number: invoiceNumber, client: order.customer, amount: order.amount, status: "draft", dateText: `${new Date().toLocaleDateString("en-US")} · From ${order.number}`, hint: "Created from sales order", hintTone: "subtle" });
+    setOrders((current) => current.map((entry) => entry.number === order.number ? { ...entry, status: "Invoiced" } : entry));
+    showInvoices();
+  };
+  const addOrder = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const customer = String(form.get("customer") ?? "").trim();
+    const reference = String(form.get("reference") ?? "").trim();
+    const amount = Number(form.get("amount"));
+    if (!customer || !Number.isFinite(amount) || amount <= 0) return;
+    const serial = Math.max(0, ...orders.map((order) => Number(order.number.replace("SO-", "")) || 0)) + 1;
+    setOrders((current) => [{ number: `SO-${String(serial).padStart(4, "0")}`, customer, reference, date: new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }), amount, status: "Draft" }, ...current]);
+    setFormOpen(false);
+  };
+  return <div className="flex flex-col gap-6 p-5 sm:p-8">
+    <WorkspaceHeading title="Sales orders" subtitle="Capture approved customer orders before converting them into invoices." action={<button type="button" className="btn btn-primary" onClick={() => setFormOpen((open) => !open)} aria-expanded={formOpen}><Icon name="add" className="text-[18px]" /> New order</button>} />
+    {formOpen && <form onSubmit={addOrder} className="grid gap-3 rounded-xl border border-border-hairline bg-white p-4 sm:grid-cols-4 sm:items-end"><label className="flex flex-col gap-1.5 t-meta text-text-muted">Customer<input required name="customer" maxLength={100} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Customer name" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Purchase order reference<input name="reference" maxLength={40} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="PO-1001" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Order total<input required name="amount" type="number" min="0.01" step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label><button type="submit" className="btn btn-primary">Save order</button></form>}
+    <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex items-center justify-between border-b border-border-hairline px-5 py-4"><h2 className="t-title text-text-primary">Order register</h2><span className="t-meta text-text-muted">{orders.length} orders</span></div><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead className="bg-surface-container-low t-meta uppercase tracking-wide text-text-subtle"><tr>{["Order", "Customer", "PO reference", "Date", "Status", "Total", "Actions"].map((label) => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{orders.map((order) => <tr key={order.number} className="border-t border-border-hairline t-cap text-text-muted"><td className="px-5 py-4 font-medium text-text-primary">{order.number}</td><td className="px-5 py-4">{order.customer}</td><td className="px-5 py-4">{order.reference || "—"}</td><td className="px-5 py-4">{order.date}</td><td className="px-5 py-4">{order.status}</td><td className="px-5 py-4 font-semibold text-text-primary">{currency(order.amount)}</td><td className="px-5 py-4"><button type="button" className="btn btn-soft !min-h-9" disabled={order.status === "Invoiced"} onClick={() => convertToInvoice(order)}>{order.status === "Invoiced" ? "Invoiced" : "Create invoice"}</button></td></tr>)}</tbody></table>{orders.length === 0 && <p className="px-5 py-10 text-center t-cap text-text-muted">No sales orders yet. Create one to start the order-to-invoice workflow.</p>}</div></section>
+  </div>;
+}
+
 function CreditNotesWorkspace() {
+  const [creditNotes, setCreditNotes] = useOrganizationValue("credit-notes", notes);
+  const [formOpen, setFormOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const issuedCreditTotal = creditNotes.filter((note) => note.status === "Issued").reduce((total, note) => total + note.amount, 0);
+  const openCreditTotal = creditNotes.filter((note) => note.status === "Draft").reduce((total, note) => total + note.amount, 0);
+  const appliedCreditTotal = creditNotes.filter((note) => note.status === "Applied").reduce((total, note) => total + note.amount, 0);
+  const addCreditNote = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const customer = String(form.get("customer") ?? "").trim();
+    const reason = String(form.get("reason") ?? "").trim();
+    const amount = Number(form.get("amount"));
+    if (!customer || !reason || !Number.isFinite(amount) || amount <= 0) return;
+    const nextNumber = Math.max(2041, ...creditNotes.map((note) => Number(note.number.replace("CN-", "")) || 0)) + 1;
+    setCreditNotes((current) => [{ number: `CN-${nextNumber}`, customer, date: new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }), reason, amount, status: "Draft" }, ...current]);
+    setFormOpen(false);
+    setMessage("Draft credit note saved to this organization.");
+    window.setTimeout(() => setMessage(""), 3000);
+  };
   return (
     <div className="flex flex-col gap-6 p-5 sm:p-8">
-      <WorkspaceHeading title="Credit notes" subtitle="Track issued credits, applied balances, and customer adjustments." action={<button type="button" className="btn btn-primary"><Icon name="add" className="text-[18px]" /> New credit note</button>} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Issued this month" value="$4,180.00" note="6 credit notes" /><Metric label="Open balance" value="$1,550.00" note="Available to apply" /><Metric label="Applied" value="$2,630.00" note="Against customer invoices" /></div>
-      <div className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Credit note register</h2><button type="button" className="btn btn-soft !min-h-9"><Icon name="filter_list" className="text-[18px]" /> Filter</button></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left"><thead className="bg-surface-container-low t-meta uppercase tracking-wide text-text-subtle"><tr>{["Number", "Customer", "Date", "Reason", "Status", "Amount"].map((label) => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{notes.map((note) => <tr key={note.number} className="border-t border-border-hairline t-cap text-text-muted"><td className="px-5 py-4 font-medium text-text-primary">{note.number}</td><td className="px-5 py-4">{note.customer}</td><td className="px-5 py-4">{note.date}</td><td className="px-5 py-4">{note.reason}</td><td className="px-5 py-4"><span className="statusbadge bg-surface-container-low text-text-primary">{note.status}</span></td><td className="px-5 py-4 font-semibold text-text-primary">{currency(note.amount)}</td></tr>)}</tbody></table></div></div>
+      <WorkspaceHeading title="Credit notes" subtitle="Track issued credits, applied balances, and customer adjustments." action={<button type="button" className="btn btn-primary" onClick={() => setFormOpen((open) => !open)} aria-expanded={formOpen}><Icon name="add" className="text-[18px]" /> New credit note</button>} />
+      {message && <p role="status" className="rounded-lg bg-surface-container-low px-4 py-3 t-cap text-text-primary">{message}</p>}
+      {formOpen && <form onSubmit={addCreditNote} className="grid gap-3 rounded-xl border border-border-hairline bg-white p-4 sm:grid-cols-4 sm:items-end"><label className="flex flex-col gap-1.5 t-meta text-text-muted">Customer<input required name="customer" maxLength={100} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Customer name" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Reason<input required name="reason" maxLength={120} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Adjustment reason" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Amount<input required name="amount" type="number" min="0.01" step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label><button type="submit" className="btn btn-primary">Save draft</button></form>}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Issued" value={currency(issuedCreditTotal)} note={`${creditNotes.filter((note) => note.status === "Issued").length} notes`} /><Metric label="Open balance" value={currency(openCreditTotal)} note="Draft credits available to apply" /><Metric label="Applied" value={currency(appliedCreditTotal)} note="Against customer invoices" /></div>
+      <div className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Credit note register</h2><span className="t-meta text-text-muted">{creditNotes.length} records</span></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left"><thead className="bg-surface-container-low t-meta uppercase tracking-wide text-text-subtle"><tr>{["Number", "Customer", "Date", "Reason", "Status", "Amount"].map((label) => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{creditNotes.map((note) => <tr key={note.number} className="border-t border-border-hairline t-cap text-text-muted"><td className="px-5 py-4 font-medium text-text-primary">{note.number}</td><td className="px-5 py-4">{note.customer}</td><td className="px-5 py-4">{note.date}</td><td className="px-5 py-4">{note.reason}</td><td className="px-5 py-4"><span className="statusbadge bg-surface-container-low text-text-primary">{note.status}</span></td><td className="px-5 py-4 font-semibold text-text-primary">{currency(note.amount)}</td></tr>)}</tbody></table></div></div>
     </div>
   );
 }
 
+type TimeEntry = { id: string; project: string; customer: string; description: string; seconds: number; savedAt: string };
+
 function TimeTrackingWorkspace() {
   const [running, setRunning] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [hours, setHours] = useState(18.5);
+  const [description, setDescription] = useState("Quarterly service review and capacity planning");
+  const [entries, setEntries] = useOrganizationValue<TimeEntry[]>("time-entries", []);
+  const hours = 18.5 + entries.reduce((total, entry) => total + entry.seconds / 3600, 0);
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
@@ -156,8 +252,8 @@ function TimeTrackingWorkspace() {
   }, [running]);
   const formatted = `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   const saveEntry = () => {
-    if (seconds === 0) return;
-    setHours((value) => value + seconds / 3600);
+    if (seconds === 0 || !description.trim()) return;
+    setEntries((current) => [{ id: `TIME-${Date.now()}`, project: "Platform reliability review", customer: "Acme Global Retail", description: description.trim(), seconds, savedAt: new Date().toISOString() }, ...current]);
     setSeconds(0);
     setRunning(false);
   };
@@ -166,21 +262,36 @@ function TimeTrackingWorkspace() {
       <WorkspaceHeading title="Time tracking" subtitle="Capture billable work by project and turn approved hours into invoice line items." />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Billable this week" value={`${hours.toFixed(1)} hrs`} note="Across 4 active projects" /><Metric label="Ready to invoice" value="12.0 hrs" note="$2,400.00 at current rates" /><Metric label="Unbilled value" value="$6,840.00" note="7 approved time entries" /></div>
       <section className="grid gap-6 rounded-xl border border-border-hairline bg-white p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
-        <div><p className="t-meta uppercase tracking-wide text-text-subtle">Active project</p><h2 className="mt-2 t-title text-text-primary">Platform reliability review</h2><p className="mt-1 t-cap text-text-muted">Acme Global Retail · Billable at $200 / hour</p><label className="mt-5 flex max-w-xl flex-col gap-1.5 t-meta text-text-muted">Work description<input className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" defaultValue="Quarterly service review and capacity planning" /></label></div>
+        <div><p className="t-meta uppercase tracking-wide text-text-subtle">Active project</p><h2 className="mt-2 t-title text-text-primary">Platform reliability review</h2><p className="mt-1 t-cap text-text-muted">Acme Global Retail · Billable at $200 / hour</p><label className="mt-5 flex max-w-xl flex-col gap-1.5 t-meta text-text-muted">Work description<input className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" value={description} maxLength={240} onChange={(event) => setDescription(event.target.value)} /></label></div>
         <div className="flex flex-col items-center gap-3"><p className="font-mono text-4xl font-semibold tracking-tight text-text-primary" aria-live="polite">{formatted}</p><div className="flex gap-2"><button type="button" className="btn btn-primary" onClick={() => setRunning((value) => !value)}><Icon name={running ? "pause" : "play_arrow"} className="text-[18px]" />{running ? "Pause timer" : "Start timer"}</button><button type="button" className="btn btn-soft" onClick={saveEntry} disabled={seconds === 0}>Save entry</button></div></div>
       </section>
-      <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="border-b border-border-hairline px-5 py-4"><h2 className="t-title text-text-primary">This week</h2></div><div className="divide-y divide-border-hairline">{[["Platform reliability review", "Acme Global Retail", "8.0 hrs", "$1,600.00"], ["Q1 product planning", "Linear Orbit LLC", "6.5 hrs", "$1,300.00"], ["Design system support", "Figma Design Systems", "4.0 hrs", "$800.00"]].map((entry) => <div key={entry[0]} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><span><span className="block t-cap font-medium text-text-primary">{entry[0]}</span><span className="t-meta text-text-muted">{entry[1]}</span></span><span className="flex gap-6 t-cap text-text-muted"><span>{entry[2]}</span><span className="font-semibold text-text-primary">{entry[3]}</span></span></div>)}</div></section>
+      <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="border-b border-border-hairline px-5 py-4"><h2 className="t-title text-text-primary">This week</h2></div><div className="divide-y divide-border-hairline">{[...entries.map((entry) => [entry.project, entry.customer, `${(entry.seconds / 3600).toFixed(2)} hrs`, currency(entry.seconds / 3600 * 200), entry.description] as string[]), ["Platform reliability review", "Acme Global Retail", "8.0 hrs", "$1,600.00", "Sample entry"], ["Q1 product planning", "Linear Orbit LLC", "6.5 hrs", "$1,300.00", "Sample entry"], ["Design system support", "Figma Design Systems", "4.0 hrs", "$800.00", "Sample entry"]].map((entry, index) => <div key={`${entry[0]}-${index}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><span><span className="block t-cap font-medium text-text-primary">{entry[0]}</span><span className="t-meta text-text-muted">{entry[1]}{entry[4] ? ` · ${entry[4]}` : ""}</span></span><span className="flex gap-6 t-cap text-text-muted"><span>{entry[2]}</span><span className="font-semibold text-text-primary">{entry[3]}</span></span></div>)}</div></section>
     </div>
   );
 }
 
 function AccountantWorkspace() {
+  const [accountList, setAccountList] = useOrganizationValue("chart-of-accounts", accounts);
+  const [formOpen, setFormOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const addAccount = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const code = String(form.get("code") ?? "").trim();
+    const name = String(form.get("name") ?? "").trim();
+    if (!code || !name || accountList.some((account) => account[0] === code)) return;
+    const amount = Number(form.get("balance")) || 0;
+    setAccountList((current) => [[code, name, String(form.get("type") ?? "Expense"), currency(amount)], ...current]);
+    setFormOpen(false);
+  };
+  const visibleAccounts = accountList.filter((account) => account.join(" ").toLowerCase().includes(search.toLowerCase()));
   return (
     <div className="flex flex-col gap-6 p-5 sm:p-8">
-      <WorkspaceHeading title="Accountant" subtitle="Review the chart of accounts and keep the general ledger organized." action={<button type="button" className="btn btn-primary"><Icon name="add" className="text-[18px]" /> Add account</button>} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Active accounts" value="42" note="Across 5 account types" /><Metric label="Uncategorized" value="14 items" note="$18,490.00 to review" /><Metric label="Last close" value="Feb 28, 2026" note="February books reconciled" /></div>
-      <div className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Chart of accounts</h2><button type="button" className="btn btn-soft !min-h-9"><Icon name="search" className="text-[18px]" /> Search</button></div><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left"><thead className="bg-surface-container-low t-meta uppercase tracking-wide text-text-subtle"><tr>{["Code", "Account", "Type", "Balance"].map((label) => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{accounts.map((account) => <tr key={account[0]} className="border-t border-border-hairline t-cap text-text-muted"><td className="px-5 py-4 font-mono">{account[0]}</td><td className="px-5 py-4 font-medium text-text-primary">{account[1]}</td><td className="px-5 py-4">{account[2]}</td><td className="px-5 py-4 font-semibold text-text-primary">{account[3]}</td></tr>)}</tbody></table></div></div>
-      <section className="rounded-xl border border-border-hairline bg-white p-5"><h2 className="t-title text-text-primary">Journal entry review</h2><p className="mt-2 t-cap leading-relaxed text-text-muted">No journal entries are waiting for approval. Use a journal entry to record accruals, corrections, and period-end adjustments.</p><button type="button" className="btn btn-soft mt-4 !min-h-10">View journal entries</button></section>
+      <WorkspaceHeading title="Accountant" subtitle="Review the chart of accounts and keep the general ledger organized." action={<button type="button" className="btn btn-primary" onClick={() => setFormOpen((open) => !open)} aria-expanded={formOpen}><Icon name="add" className="text-[18px]" /> Add account</button>} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Active accounts" value={`${accountList.length}`} note="In this organization" /><Metric label="Uncategorized" value="14 items" note="$18,490.00 to review" /><Metric label="Last close" value="Feb 28, 2026" note="February books reconciled" /></div>
+      {formOpen && <form onSubmit={addAccount} className="grid gap-3 rounded-xl border border-border-hairline bg-white p-4 sm:grid-cols-4 sm:items-end"><label className="flex flex-col gap-1.5 t-meta text-text-muted">Code<input required name="code" maxLength={12} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="7000" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Account name<input required name="name" maxLength={80} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Office supplies" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Type<select name="type" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary"><option>Expense</option><option>Income</option><option>Bank</option><option>Current Asset</option><option>Current Liability</option></select></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Opening balance<input name="balance" type="number" step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label><button type="submit" className="btn btn-primary">Save account</button></form>}
+      <div className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Chart of accounts</h2><label className="flex items-center gap-2 t-meta text-text-muted"><Icon name="search" className="text-[18px]" /><input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search chart of accounts" className="field min-h-9 w-40 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Search accounts" /></label></div><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left"><thead className="bg-surface-container-low t-meta uppercase tracking-wide text-text-subtle"><tr>{["Code", "Account", "Type", "Balance"].map((label) => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{visibleAccounts.map((account) => <tr key={account[0]} className="border-t border-border-hairline t-cap text-text-muted"><td className="px-5 py-4 font-mono">{account[0]}</td><td className="px-5 py-4 font-medium text-text-primary">{account[1]}</td><td className="px-5 py-4">{account[2]}</td><td className="px-5 py-4 font-semibold text-text-primary">{account[3]}</td></tr>)}</tbody></table></div></div>
+      <section className="rounded-xl border border-border-hairline bg-white p-5"><h2 className="t-title text-text-primary">Journal entry review</h2><p className="mt-2 t-cap leading-relaxed text-text-muted">No journal entries are waiting for approval. Use a journal entry to record accruals, corrections, and period-end adjustments.</p><button type="button" className="btn btn-soft mt-4 !min-h-10" onClick={() => showWorkspace("Reports")}>View financial reports</button></section>
     </div>
   );
 }
@@ -189,9 +300,18 @@ function ReportsWorkspace() {
   const [report, setReport] = useState("Profit & Loss");
   const reportTabs = ["Profit & Loss", "Balance Sheet", "AR Aging"];
   const rows = report === "Profit & Loss" ? [["Subscription revenue", "$486,200.00"], ["Professional services", "$84,600.00"], ["Total income", "$570,800.00"], ["Cloud infrastructure", "($77,700.00)"], ["Payroll & benefits", "($212,400.00)"], ["Operating income", "$280,700.00"]] : report === "Balance Sheet" ? [["Cash and cash equivalents", "$108,425.17"], ["Accounts receivable", "$142,850.00"], ["Total assets", "$318,224.17"], ["Accounts payable", "$38,420.00"], ["Retained earnings", "$279,804.17"]] : [["Current · 0–30 days", "$118,400.00"], ["31–60 days", "$14,200.00"], ["61–90 days", "$6,850.00"], ["Over 90 days", "$3,400.00"], ["Total receivables", "$142,850.00"]];
+  const exportReport = () => {
+    const csv = [["Line item", "Amount"], ...rows].map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(",")).join("\\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${report.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   return (
     <div className="flex flex-col gap-6 p-5 sm:p-8">
-      <WorkspaceHeading title="Reports" subtitle="Explore key financial statements and receivables using the sample ledger." action={<button type="button" className="btn btn-soft"><Icon name="download" className="text-[18px]" /> Export report</button>} />
+      <WorkspaceHeading title="Reports" subtitle="Explore key financial statements and receivables using the sample ledger." action={<button type="button" className="btn btn-soft" onClick={exportReport}><Icon name="download" className="text-[18px]" /> Export report</button>} />
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Financial reports">{reportTabs.map((tab) => <button key={tab} type="button" role="tab" aria-selected={report === tab} className={`tab ${report === tab ? "active" : ""}`} onClick={() => setReport(tab)}>{tab}</button>)}</div>
       <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-hairline px-5 py-4"><div><h2 className="t-title text-text-primary">{report}</h2><p className="mt-1 t-meta text-text-muted">February 1 – 28, 2026 · USD</p></div><button type="button" className="btn btn-soft !min-h-9"><Icon name="calendar_month" className="text-[18px]" /> This month</button></div><div className="divide-y divide-border-hairline">{rows.map(([label, value], index) => <div key={label} className={`flex items-center justify-between gap-4 px-5 py-4 t-cap ${index === rows.length - 1 ? "font-semibold text-text-primary" : "text-text-muted"}`}><span>{label}</span><span className="font-mono">{value}</span></div>)}</div></section>
       <p className="rounded-lg bg-surface-container-low px-4 py-3 t-meta leading-relaxed text-text-muted">Illustrative sample figures only. They are not calculated from a verified accounting database.</p>
@@ -200,13 +320,13 @@ function ReportsWorkspace() {
 }
 
 function DocumentsWorkspace() {
-  const [addedFiles, setAddedFiles] = useState<string[]>([]);
+  const [addedFiles, setAddedFiles] = useOrganizationValue<string[]>("documents", []);
   return (
     <div className="flex flex-col gap-6 p-5 sm:p-8">
-      <WorkspaceHeading title="Documents" subtitle="Keep tax forms, banking instructions, and close materials together for your finance team." action={<label className="btn btn-primary cursor-pointer"><Icon name="upload_file" className="text-[18px]" /> Add files<input type="file" multiple className="sr-only" onChange={(event) => { const names = Array.from(event.target.files ?? []).map((file) => file.name); if (names.length) setAddedFiles((current) => [...names, ...current]); }} /></label>} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Documents" value={`${documents.length + addedFiles.length}`} note="In this browser preview" /><Metric label="Tax forms" value="4 files" note="W-9 and annual filings" /><Metric label="Storage" value="Local preview" note="Files are not uploaded or shared" /></div>
-      <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="border-b border-border-hairline px-5 py-4"><h2 className="t-title text-text-primary">Document vault</h2></div><div className="divide-y divide-border-hairline">{[...addedFiles.map((name) => ({ name, type: "Added in this session", updated: "Just now", size: "Selected locally" })), ...documents].map((doc) => <div key={`${doc.name}-${doc.updated}`} className="flex flex-wrap items-center gap-3 px-5 py-4"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-low text-text-muted"><Icon name="description" className="text-[20px]" /></span><div className="min-w-0 flex-1"><p className="truncate t-cap font-medium text-text-primary">{doc.name}</p><p className="mt-1 t-meta text-text-muted">{doc.type} · Updated {doc.updated}</p></div><span className="t-meta text-text-muted">{doc.size}</span><button type="button" className="tap flex h-10 w-10 items-center justify-center rounded-lg text-text-muted hover:bg-surface-hover" aria-label={`More actions for ${doc.name}`}><Icon name="more_horiz" /></button></div>)}</div></section>
-      <p className="rounded-lg bg-surface-container-low px-4 py-3 t-meta leading-relaxed text-text-muted">Files selected here are only displayed in this browser session; this demo does not upload or persist file contents.</p>
+      <WorkspaceHeading title="Documents" subtitle="Keep tax forms, banking instructions, and close materials together for your finance team." action={<label className="btn btn-primary cursor-pointer"><Icon name="upload_file" className="text-[18px]" /> Add files<input type="file" multiple className="sr-only" onChange={(event) => { const names = Array.from(event.target.files ?? []).map((file) => file.name); if (names.length) setAddedFiles((current) => [...names, ...current]); event.currentTarget.value = ""; }} /></label>} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Documents" value={`${documents.length + addedFiles.length}`} note="In this browser preview" /><Metric label="Tax forms" value="4 files" note="W-9 and annual filings" /><Metric label="Storage" value="Local preview" note="Metadata saved per organization" /></div>
+      <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="border-b border-border-hairline px-5 py-4"><h2 className="t-title text-text-primary">Document vault</h2></div><div className="divide-y divide-border-hairline">{[...addedFiles.map((name) => ({ name, type: "Added in browser", updated: "Saved locally", size: "File metadata" })), ...documents].map((doc) => <div key={`${doc.name}-${doc.updated}`} className="flex flex-wrap items-center gap-3 px-5 py-4"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-low text-text-muted"><Icon name="description" className="text-[20px]" /></span><div className="min-w-0 flex-1"><p className="truncate t-cap font-medium text-text-primary">{doc.name}</p><p className="mt-1 t-meta text-text-muted">{doc.type} · Updated {doc.updated}</p></div><span className="t-meta text-text-muted">{doc.size}</span>{addedFiles.includes(doc.name) && <button type="button" className="tap flex h-10 w-10 items-center justify-center rounded-lg text-text-muted hover:bg-surface-hover" aria-label={`Remove ${doc.name}`} onClick={() => setAddedFiles((current) => current.filter((name) => name !== doc.name))}><Icon name="close" /></button>}</div>)}</div></section>
+      <p className="rounded-lg bg-surface-container-low px-4 py-3 t-meta leading-relaxed text-text-muted">Only selected file names are saved in this browser, scoped to the active organization. File contents are not uploaded.</p>
     </div>
   );
 }
@@ -214,6 +334,7 @@ function DocumentsWorkspace() {
 export function FinancialWorkspaceScreen() {
   const activeNav = useInvoiceStore((state) => state.activeNav);
   if (activeNav === "Payments Received") return <PaymentsWorkspace />;
+  if (activeNav === "Sales Orders") return <SalesOrdersWorkspace />;
   if (activeNav === "Credit Notes") return <CreditNotesWorkspace />;
   if (activeNav === "Time Tracking") return <TimeTrackingWorkspace />;
   if (activeNav === "Accountant") return <AccountantWorkspace />;

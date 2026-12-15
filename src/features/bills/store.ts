@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { BILLS } from './data';
 import type { Bill, BillFilter, BillStatus } from '../../types';
 import { createStore } from '../../store/createStore';
+import { bindOrganizationData } from '../../store/organizationPersistence';
 import { openNewBill as syncOpenNewBill, showBills as syncShowBills } from '../invoices/store';
 
 export type BillDetailTab = 'preview' | 'payments' | 'audit' | 'files';
@@ -34,6 +35,7 @@ const store = createStore<BillState>({
     staggerKey: 0,
     countKey: 0,
 });
+bindOrganizationData(store, 'bills', ['bills']);
 
 export const getState = store.getState;
 const set = store.set;

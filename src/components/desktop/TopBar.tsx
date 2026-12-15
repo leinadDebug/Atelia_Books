@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AVATAR_URL } from '../../data/chrome';
 import { openNewBill } from '../../features/bills/store';
-import { openNewInvoice } from '../../features/invoices/store';
+import { openNewInvoice, openNewSalesOrder } from '../../features/invoices/store';
 import { Icon } from '../Icon';
 import { OrganizationSwitcher } from '../OrganizationSwitcher';
 import { MenuPanel, useDismiss } from '../ui/Popover';
@@ -10,8 +10,12 @@ export function TopBar() {
   const searchRef = useRef<HTMLInputElement>(null);
   const [newMenu, setNewMenu] = useState(false);
   const newMenuRef = useRef<HTMLDivElement>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const closeNewMenu = useCallback(() => setNewMenu(false), []);
+  const closeProfile = useCallback(() => setProfileOpen(false), []);
   useDismiss(newMenu, closeNewMenu, newMenuRef);
+  useDismiss(profileOpen, closeProfile, profileRef);
 
   // ⌘K / Ctrl+K focuses global search
   useEffect(() => {
@@ -65,6 +69,10 @@ export function TopBar() {
                 <Icon name="receipt_long" className="text-[18px] text-text-subtle" />
                 New Invoice
               </button>
+              <button type="button" className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-surface-hover t-cap text-text-primary" onClick={() => { setNewMenu(false); openNewSalesOrder(); }}>
+                <Icon name="shopping_bag" className="text-[18px] text-text-subtle" />
+                New Order
+              </button>
               <button
                 type="button"
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-surface-hover t-cap text-text-primary"
@@ -83,13 +91,25 @@ export function TopBar() {
         <button type="button" className="tap flex items-center justify-center rounded-lg text-text-muted pressable" aria-label="Settings">
           <Icon name="settings" className="text-[20px]" />
         </button>
-        <button type="button" className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg pressable text-left" aria-label="Profile: Sarah Jenkins">
-          <img alt="" width={32} height={32} className="w-8 h-8 rounded-full object-cover" src={AVATAR_URL} />
-          <span className="hidden xl:flex flex-col">
-            <span className="t-label text-text-primary leading-tight">Sarah Jenkins</span>
-            <span className="t-meta text-text-muted">Controller</span>
-          </span>
-        </button>
+        <div ref={profileRef} className="relative">
+          <button type="button" onClick={() => setProfileOpen((open) => !open)} className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg pressable text-left" aria-label="Profile: Sarah Jenkins" aria-expanded={profileOpen} aria-haspopup="dialog">
+            <img alt="" width={32} height={32} className="w-8 h-8 rounded-full object-cover" src={AVATAR_URL} />
+            <span className="hidden xl:flex flex-col">
+              <span className="t-label text-text-primary leading-tight">Sarah Jenkins</span>
+              <span className="t-meta text-text-muted">Controller</span>
+            </span>
+          </button>
+          {profileOpen && <MenuPanel label="User profile" className="right-0 top-full mt-2 w-72">
+            <div className="flex items-center gap-3 px-3 py-3">
+              <img alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" src={AVATAR_URL} />
+              <div className="min-w-0"><p className="truncate t-label font-semibold text-text-primary">Sarah Jenkins</p><p className="truncate t-meta text-text-muted">sarah.jenkins@acme.example</p></div>
+            </div>
+            <div className="border-t border-border-hairline px-3 py-3">
+              <p className="t-meta uppercase tracking-wide text-text-subtle">Role</p><p className="mt-1 t-cap text-text-primary">Controller · Organization owner</p>
+            </div>
+            <button type="button" className="w-full rounded-lg px-3 py-2 text-left t-cap text-text-primary hover:bg-surface-hover" onClick={() => setProfileOpen(false)}>Close profile</button>
+          </MenuPanel>}
+        </div>
       </div>
     </header>
   );

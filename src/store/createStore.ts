@@ -25,5 +25,5 @@ export function createStore<S>(initial: S) {
   const useStore = <T,>(selector: (s: S) => T): T =>
     useSyncExternalStore(subscribe, () => selector(state), () => selector(state));
 
-  return { getState, set, useStore };
+  return { getState, set, subscribe, useStore };
 }

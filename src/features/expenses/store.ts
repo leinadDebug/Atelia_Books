@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { createStore } from "../../store/createStore";
+import { bindOrganizationData } from "../../store/organizationPersistence";
 import {
   SEED_EXPENSES, TAB_ORDER, initialsOf,
   type Expense, type ExpenseStatus, type ExpenseTab,
@@ -24,6 +25,7 @@ const expenseStore = createStore<State>({
   checked: new Set(),
   selected: SEED_EXPENSES[0].id,
 });
+bindOrganizationData(expenseStore, 'expenses', ['expenses']);
 
 const { getState, set } = expenseStore;
 

@@ -1,4 +1,5 @@
 import { createStore } from "../../store/createStore";
+import { notifyOrganizationChanged } from "../../store/organizationPersistence";
 
 export type OrganizationRole = "Owner" | "Admin" | "Accountant" | "Staff" | "Viewer";
 
@@ -80,6 +81,7 @@ const store = createStore<WorkspaceState>(readInitialState());
 export const useWorkspace = store.useStore;
 
 function save(next: Partial<WorkspaceState> | ((state: WorkspaceState) => Partial<WorkspaceState>)) {
+  const previousOrganizationId = store.getState().activeOrganizationId;
   store.set((state) => {
     const patch = typeof next === "function" ? next(state) : next;
     const updated = { ...state, ...patch };
@@ -90,6 +92,7 @@ function save(next: Partial<WorkspaceState> | ((state: WorkspaceState) => Partia
     }
     return updated;
   });
+  if (store.getState().activeOrganizationId !== previousOrganizationId) notifyOrganizationChanged();
 }
 
 export function selectOrganization(id: string) {
@@ -119,6 +122,9 @@ export function createOrganization(input: {
 }) {
   const name = input.name.trim().slice(0, 100);
   if (!name) return { ok: false as const, message: "Enter a legal company name." };
+  if (store.getState().organizations.some((organization) => organization.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
+    return { ok: false as const, message: "An organization with this name already exists in this browser." };
+  }
   const organization: Organization = {
     id: makeOrganizationId(store.getState().organizations),
     name,

@@ -6,6 +6,7 @@ import { OrganizationSwitcher } from './OrganizationSwitcher';
 
 export function Header({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const [searching, setSearching] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -59,9 +60,16 @@ export function Header({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boo
           <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-text-primary ring-2 ring-white" />
         </button>
 
-        <button type="button" className="tap flex items-center justify-center rounded-full pressable" aria-label="Profile: Sarah Jenkins">
-          <img alt="" width={32} height={32} className="w-8 h-8 rounded-full object-cover" src={AVATAR_URL} />
-        </button>
+        <div className="relative">
+          <button type="button" onClick={() => setProfileOpen((open) => !open)} className="tap flex items-center justify-center rounded-full pressable" aria-label="Profile: Sarah Jenkins" aria-expanded={profileOpen} aria-haspopup="dialog">
+            <img alt="" width={32} height={32} className="w-8 h-8 rounded-full object-cover" src={AVATAR_URL} />
+          </button>
+          {profileOpen && <section role="dialog" aria-label="User profile" className="absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-border-hairline bg-white p-4 shadow-xl">
+            <div className="flex items-center gap-3"><img alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" src={AVATAR_URL} /><div className="min-w-0"><p className="truncate t-label font-semibold text-text-primary">Sarah Jenkins</p><p className="truncate t-meta text-text-muted">sarah.jenkins@acme.example</p></div></div>
+            <p className="mt-3 border-t border-border-hairline pt-3 t-cap text-text-primary">Controller · Organization owner</p>
+            <button type="button" className="mt-3 min-h-10 w-full rounded-lg bg-surface-container-low t-cap text-text-primary" onClick={() => setProfileOpen(false)}>Close profile</button>
+          </section>}
+        </div>
       </div>
 
       {searching && (

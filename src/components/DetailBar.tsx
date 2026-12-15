@@ -1,9 +1,11 @@
 import { useSendEmail } from '../hooks/useSendEmail';
+import { openRecordPayment, useActiveInvoice } from '../features/invoices/store';
 import { Icon } from './Icon';
 
 /** Sticky primary actions for the detail screen. Slides up when the detail is shown. */
 export function DetailBar({ visible, email }: { visible: boolean; email: string }) {
   const { phase, send, icon, label } = useSendEmail(email);
+  const invoice = useActiveInvoice();
 
   return (
     <div
@@ -15,7 +17,7 @@ export function DetailBar({ visible, email }: { visible: boolean; email: string 
         <Icon name={icon} className={`text-[20px] ${phase === 'sending' ? 'spin' : ''}`} />
         <span>{label}</span>
       </button>
-      <button type="button" className="btn btn-ghost flex-1 !shadow-none border border-border-hairline" tabIndex={visible ? 0 : -1}>
+      <button type="button" className="btn btn-ghost flex-1 !shadow-none border border-border-hairline" onClick={() => openRecordPayment(invoice.id)} tabIndex={visible ? 0 : -1}>
         <Icon name="payments" className="text-[20px]" />
         Record Payment
       </button>

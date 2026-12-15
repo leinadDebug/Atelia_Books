@@ -3,7 +3,7 @@ import { DETAIL, DETAIL_TABS, STATUS_BADGE } from '../../features/invoices/data'
 import { usePanelSwap } from '../../hooks/usePanelSwap';
 import { useSendEmail } from '../../hooks/useSendEmail';
 import { buzz, formatMoney, reduceMotion } from '../../lib/motion';
-import { setDetailTab, useActiveInvoice, useInvoiceStore } from '../../features/invoices/store';
+import { openRecordPayment, setDetailTab, useActiveInvoice, useInvoiceStore } from '../../features/invoices/store';
 import { useInvoiceActions } from '../../store/useInvoiceActions';
 import { AuditPanel, FilesPanel, PaymentsPanel } from '../DetailPanels';
 import { Icon } from '../Icon';
@@ -58,7 +58,7 @@ export function DetailPane() {
             </div>
             <div className="flex flex-col text-right">
               <span className="t-meta uppercase text-text-subtle">Balance Due</span>
-              <span className="t-title font-semibold text-text-primary tabular-nums">{formatMoney(invoice.status === 'paid' ? 0 : invoice.amount)}</span>
+              <span className="t-title font-semibold text-text-primary tabular-nums">{formatMoney(Math.max(0, invoice.amount - (invoice.paidAmount ?? (invoice.status === 'paid' ? invoice.amount : 0))))}</span>
             </div>
           </div>
         </div>
@@ -73,7 +73,7 @@ export function DetailPane() {
               <Icon name={icon} className={`text-[18px] ${phase === 'sending' ? 'spin' : ''}`} />
               <span>{label}</span>
             </button>
-            <button type="button" className="btn btn-soft">
+            <button type="button" className="btn btn-soft" onClick={() => openRecordPayment(invoice.id)}>
               <Icon name="payments" className="text-[18px]" />
               Record Payment
             </button>

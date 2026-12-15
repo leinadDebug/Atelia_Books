@@ -10,6 +10,7 @@ export const NAV: NavSection[] = [
   { heading: 'Sales', items: [
     { label: 'Customers', icon: 'group' },
     { label: 'Invoices', icon: 'receipt_long' },
+    { label: 'Sales Orders', icon: 'shopping_bag' },
     { label: 'Payments Received', icon: 'payments' },
     { label: 'Credit Notes', icon: 'assignment_return' },
   ] },

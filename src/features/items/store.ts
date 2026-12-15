@@ -1,7 +1,9 @@
 import { createStore } from '../../store/createStore';
+import { bindOrganizationData } from '../../store/organizationPersistence';
 import { ITEMS, type Item } from './data';
 
 const itemStore = createStore<{ items: Item[]; editing?: Item }>({ items: ITEMS });
+bindOrganizationData(itemStore, 'items', ['items']);
 const { getState, set } = itemStore;
 
 export const getEditing = () => getState().editing;

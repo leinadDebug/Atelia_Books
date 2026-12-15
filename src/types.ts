@@ -18,6 +18,7 @@ interface DocumentRow<S extends string> {
 
 export interface Invoice extends DocumentRow<Status> {
   client: string;
+  paidAmount?: number;
 }
 
 export type BillStatus = 'draft' | 'open' | 'approved' | 'overdue' | 'paid';

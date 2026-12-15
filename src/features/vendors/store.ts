@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { createStore } from '../../store/createStore';
+import { bindOrganizationData } from '../../store/organizationPersistence';
 import { VENDORS, type Vendor, type VendorForm, type VendorTab } from './data';
 
 export interface VendorState {
@@ -23,6 +24,7 @@ const vendorStore = createStore<VendorState>({
   terms: '',
   aging: '',
 });
+bindOrganizationData(vendorStore, 'vendors', ['vendors']);
 
 const { set } = vendorStore;
 
