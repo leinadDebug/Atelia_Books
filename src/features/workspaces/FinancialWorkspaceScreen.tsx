@@ -270,6 +270,93 @@ function TimeTrackingWorkspace() {
   );
 }
 
+type JournalEntry = {
+  id: string;
+  date: string;
+  memo: string;
+  debitAccount: string;
+  creditAccount: string;
+  amount: number;
+  status: "Draft" | "Awaiting approval" | "Approved" | "Rejected";
+  createdAt: string;
+  decisionAt?: string;
+  decisionBy?: string;
+  decisionNote?: string;
+};
+
+function JournalEntriesWorkspace() {
+  const [journalEntries, setJournalEntries] = useOrganizationValue<JournalEntry[]>("journal-entries", []);
+  const [formOpen, setFormOpen] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [accountList] = useOrganizationValue<string[][]>("chart-of-accounts", accounts);
+  const pendingCount = journalEntries.filter((entry) => entry.status === "Awaiting approval").length;
+  const approvedCount = journalEntries.filter((entry) => entry.status === "Approved").length;
+  const createEntry = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const memo = String(form.get("memo") ?? "").trim();
+    const debitAccount = String(form.get("debitAccount") ?? "");
+    const creditAccount = String(form.get("creditAccount") ?? "");
+    const debit = Math.round(Number(form.get("debit")) * 100);
+    const credit = Math.round(Number(form.get("credit")) * 100);
+    if (!memo || !debitAccount || !creditAccount || debitAccount === creditAccount || !Number.isSafeInteger(debit) || debit <= 0 || debit !== credit) {
+      setFormError("Choose different accounts and enter equal, positive debit and credit amounts.");
+      return;
+    }
+    setJournalEntries((current) => [{
+      id: `JE-${Date.now()}`,
+      date: String(form.get("date") || new Date().toISOString().slice(0, 10)),
+      memo,
+      debitAccount,
+      creditAccount,
+      amount: debit / 100,
+      status: "Awaiting approval",
+      createdAt: new Date().toISOString(),
+    }, ...current]);
+    setFormError("");
+    setFormOpen(false);
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 3200);
+  };
+  return <div className="flex flex-col gap-6 p-5 sm:p-8">
+    <WorkspaceHeading title="Journal entries" subtitle="Record balanced adjustments, accruals, and corrections, then route each entry for approval before posting." action={<button type="button" className="btn btn-primary" onClick={() => setFormOpen((open) => !open)} aria-expanded={formOpen}><Icon name="add" className="text-[18px]" /> New journal entry</button>} />
+    {saved && <p role="status" className="rounded-lg bg-surface-container-low px-4 py-3 t-cap text-text-primary">Journal entry submitted to the approval queue.</p>}
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Awaiting approval" value={`${pendingCount}`} note="Entries held from posting" /><Metric label="Approved" value={`${approvedCount}`} note="Cleared by an approver" /><Metric label="Total journal entries" value={`${journalEntries.length}`} note="For this organization" /></div>
+    {formOpen && <form onSubmit={createEntry} className="grid gap-3 rounded-xl border border-border-hairline bg-white p-4 sm:grid-cols-2 sm:p-5">
+      <label className="flex flex-col gap-1.5 t-meta text-text-muted">Entry date<input required name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" /></label>
+      <label className="flex flex-col gap-1.5 t-meta text-text-muted">Description<input required name="memo" maxLength={160} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Month-end accrual" /></label>
+      <label className="flex flex-col gap-1.5 t-meta text-text-muted">Debit account<select required name="debitAccount" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary"><option value="">Select account</option>{accountList.map((account) => <option key={account[0]} value={`${account[0]} · ${account[1]}`}>{account[0]} · {account[1]}</option>)}</select></label>
+      <label className="flex flex-col gap-1.5 t-meta text-text-muted">Credit account<select required name="creditAccount" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary"><option value="">Select account</option>{accountList.map((account) => <option key={account[0]} value={`${account[0]} · ${account[1]}`}>{account[0]} · {account[1]}</option>)}</select></label>
+      <label className="flex flex-col gap-1.5 t-meta text-text-muted">Debit<input required name="debit" type="number" min="0.01" step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label>
+      <label className="flex flex-col gap-1.5 t-meta text-text-muted">Credit<input required name="credit" type="number" min="0.01" step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label>
+      {formError && <p role="alert" className="sm:col-span-2 t-cap text-error">{formError}</p>}
+      <div className="flex flex-wrap gap-2 sm:col-span-2"><button type="submit" className="btn btn-primary">Submit for approval</button><button type="button" className="btn btn-soft" onClick={() => { setFormOpen(false); setFormError(""); }}>Cancel</button></div>
+    </form>}
+    <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Journal register</h2><span className="t-meta text-text-muted">{journalEntries.length} entries</span></div><div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left"><thead className="bg-surface-container-low t-meta uppercase tracking-wide text-text-subtle"><tr>{["Entry", "Date", "Description", "Debit account", "Credit account", "Amount", "Status"].map((label) => <th key={label} className="px-4 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{journalEntries.map((entry) => <tr key={entry.id} className="border-t border-border-hairline t-cap text-text-muted"><td className="px-4 py-4 font-mono text-text-primary">{entry.id}</td><td className="px-4 py-4">{entry.date}</td><td className="px-4 py-4 font-medium text-text-primary">{entry.memo}</td><td className="px-4 py-4">{entry.debitAccount}</td><td className="px-4 py-4">{entry.creditAccount}</td><td className="px-4 py-4 font-semibold text-text-primary">{currency(entry.amount)}</td><td className="px-4 py-4"><span className="statusbadge bg-surface-container-low text-text-primary">{entry.status}</span>{entry.decisionNote && <span className="mt-1 block t-meta">{entry.decisionNote}</span>}</td></tr>)}</tbody></table>{journalEntries.length === 0 && <p className="px-5 py-10 text-center t-cap text-text-muted">No journal entries yet. New entries must balance before they can be submitted.</p>}</div></section>
+  </div>;
+}
+
+function ApprovalsWorkspace() {
+  const [journalEntries, setJournalEntries] = useOrganizationValue<JournalEntry[]>("journal-entries", []);
+  const organization = useWorkspace((state) => state.organizations.find((entry) => entry.id === state.activeOrganizationId));
+  const [noteFor, setNoteFor] = useState("");
+  const [decisionNote, setDecisionNote] = useState("");
+  const pending = journalEntries.filter((entry) => entry.status === "Awaiting approval");
+  const history = journalEntries.filter((entry) => entry.status === "Approved" || entry.status === "Rejected");
+  const decide = (entryId: string, status: "Approved" | "Rejected") => {
+    setJournalEntries((current) => current.map((entry) => entry.id === entryId ? { ...entry, status, decisionAt: new Date().toISOString(), decisionBy: organization?.name ? `${organization.name} approver` : "Approver", decisionNote: decisionNote.trim() || undefined } : entry));
+    setNoteFor("");
+    setDecisionNote("");
+  };
+  return <div className="flex flex-col gap-6 p-5 sm:p-8">
+    <WorkspaceHeading title="Approvals" subtitle="Review submitted journal entries, record a decision, and keep an organization-scoped audit trail." />
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Awaiting review" value={`${pending.length}`} note="Requires an approver decision" /><Metric label="Approved" value={`${journalEntries.filter((entry) => entry.status === "Approved").length}`} note="Cleared to post" /><Metric label="Rejected" value={`${journalEntries.filter((entry) => entry.status === "Rejected").length}`} note="Returned to the preparer" /></div>
+    <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Waiting for your review</h2><span className="t-meta text-text-muted">{pending.length} pending</span></div><div className="divide-y divide-border-hairline">{pending.map((entry) => <article key={entry.id} className="flex flex-col gap-4 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="t-meta font-mono text-text-subtle">{entry.id} · {entry.date}</p><h3 className="mt-1 t-title font-semibold text-text-primary">{entry.memo}</h3><p className="mt-1 t-cap text-text-muted">Debit {entry.debitAccount} · Credit {entry.creditAccount}</p></div><p className="font-mono text-lg font-semibold text-text-primary">{currency(entry.amount)}</p></div>{noteFor === entry.id && <label className="flex flex-col gap-1.5 t-meta text-text-muted">Decision note<input value={decisionNote} onChange={(event) => setDecisionNote(event.target.value)} maxLength={180} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Optional context for the audit trail" /></label>}<div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary !min-h-10" onClick={() => noteFor === entry.id ? decide(entry.id, "Approved") : setNoteFor(entry.id)}>{noteFor === entry.id ? "Confirm approval" : "Approve entry"}</button><button type="button" className="btn btn-soft !min-h-10" onClick={() => noteFor === entry.id ? decide(entry.id, "Rejected") : setNoteFor(entry.id)}>{noteFor === entry.id ? "Confirm rejection" : "Reject and return"}</button>{noteFor === entry.id && <button type="button" className="btn btn-soft !min-h-10" onClick={() => { setNoteFor(""); setDecisionNote(""); }}>Cancel</button>}</div></article>)}{pending.length === 0 && <p className="px-5 py-10 text-center t-cap text-text-muted">Nothing is waiting for review. Submitted journal entries will appear here.</p>}</div></section>
+    <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Decision history</h2></div><div className="divide-y divide-border-hairline">{history.map((entry) => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5"><div><p className="t-cap font-medium text-text-primary">{entry.id} · {entry.memo}</p><p className="mt-1 t-meta text-text-muted">{entry.decisionBy ?? "Approver"} · {entry.decisionAt ? new Date(entry.decisionAt).toLocaleString() : ""}{entry.decisionNote ? ` · ${entry.decisionNote}` : ""}</p></div><span className="statusbadge bg-surface-container-low text-text-primary">{entry.status}</span></div>)}{history.length === 0 && <p className="px-5 py-8 text-center t-cap text-text-muted">Approval decisions will be retained here.</p>}</div></section>
+  </div>;
+}
+
 function AccountantWorkspace() {
   const [accountList, setAccountList] = useOrganizationValue("chart-of-accounts", accounts);
   const [formOpen, setFormOpen] = useState(false);
@@ -291,7 +378,7 @@ function AccountantWorkspace() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Active accounts" value={`${accountList.length}`} note="In this organization" /><Metric label="Uncategorized" value="14 items" note="$18,490.00 to review" /><Metric label="Last close" value="Feb 28, 2026" note="February books reconciled" /></div>
       {formOpen && <form onSubmit={addAccount} className="grid gap-3 rounded-xl border border-border-hairline bg-white p-4 sm:grid-cols-4 sm:items-end"><label className="flex flex-col gap-1.5 t-meta text-text-muted">Code<input required name="code" maxLength={12} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="7000" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Account name<input required name="name" maxLength={80} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Office supplies" /></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Type<select name="type" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary"><option>Expense</option><option>Income</option><option>Bank</option><option>Current Asset</option><option>Current Liability</option></select></label><label className="flex flex-col gap-1.5 t-meta text-text-muted">Opening balance<input name="balance" type="number" step="0.01" className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="0.00" /></label><button type="submit" className="btn btn-primary">Save account</button></form>}
       <div className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Chart of accounts</h2><label className="flex items-center gap-2 t-meta text-text-muted"><Icon name="search" className="text-[18px]" /><input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search chart of accounts" className="field min-h-9 w-40 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Search accounts" /></label></div><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left"><thead className="bg-surface-container-low t-meta uppercase tracking-wide text-text-subtle"><tr>{["Code", "Account", "Type", "Balance"].map((label) => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{visibleAccounts.map((account) => <tr key={account[0]} className="border-t border-border-hairline t-cap text-text-muted"><td className="px-5 py-4 font-mono">{account[0]}</td><td className="px-5 py-4 font-medium text-text-primary">{account[1]}</td><td className="px-5 py-4">{account[2]}</td><td className="px-5 py-4 font-semibold text-text-primary">{account[3]}</td></tr>)}</tbody></table></div></div>
-      <section className="rounded-xl border border-border-hairline bg-white p-5"><h2 className="t-title text-text-primary">Journal entry review</h2><p className="mt-2 t-cap leading-relaxed text-text-muted">No journal entries are waiting for approval. Use a journal entry to record accruals, corrections, and period-end adjustments.</p><button type="button" className="btn btn-soft mt-4 !min-h-10" onClick={() => showWorkspace("Reports")}>View financial reports</button></section>
+      <section className="rounded-xl border border-border-hairline bg-white p-5"><h2 className="t-title text-text-primary">Close and controls</h2><p className="mt-2 t-cap leading-relaxed text-text-muted">Prepare balanced journal entries, route them for review, and track every approval decision for this organization.</p><div className="mt-4 flex flex-wrap gap-2"><button type="button" className="btn btn-primary !min-h-10" onClick={() => showWorkspace("Journal Entries")}>Open journal entries</button><button type="button" className="btn btn-soft !min-h-10" onClick={() => showWorkspace("Approvals")}>Review approvals</button><button type="button" className="btn btn-soft !min-h-10" onClick={() => showWorkspace("Reports")}>View financial reports</button></div></section>
     </div>
   );
 }
@@ -337,6 +424,8 @@ export function FinancialWorkspaceScreen() {
   if (activeNav === "Sales Orders") return <SalesOrdersWorkspace />;
   if (activeNav === "Credit Notes") return <CreditNotesWorkspace />;
   if (activeNav === "Time Tracking") return <TimeTrackingWorkspace />;
+  if (activeNav === "Approvals") return <ApprovalsWorkspace />;
+  if (activeNav === "Journal Entries") return <JournalEntriesWorkspace />;
   if (activeNav === "Accountant") return <AccountantWorkspace />;
   if (activeNav === "Reports") return <ReportsWorkspace />;
   return <DocumentsWorkspace />;

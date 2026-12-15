@@ -21,6 +21,8 @@ export const NAV: NavSection[] = [
   ] },
   { items: [
     { label: 'Time Tracking', icon: 'schedule' },
+    { label: 'Approvals', icon: 'fact_check' },
+    { label: 'Journal Entries', icon: 'menu_book' },
     { label: 'Accountant', icon: 'calculate' },
     { label: 'Reports', icon: 'analytics' },
     { label: 'Documents', icon: 'folder' },
