@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AVATAR_URL } from '../data/chrome';
 import { animate } from '../lib/motion';
 import { Icon } from './Icon';
+import { OrganizationSwitcher } from './OrganizationSwitcher';
 
 export function Header({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const [searching, setSearching] = useState(false);
@@ -40,17 +41,9 @@ export function Header({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boo
           <Icon name="menu" />
         </button>
 
-        <button
-          type="button"
-          className="min-w-0 flex-1 flex flex-col items-start justify-center text-left rounded-lg px-2 tap pressable"
-          aria-label="Switch organization"
-        >
-          <span className="flex items-center gap-1 max-w-full">
-            <span className="t-label text-text-primary truncate">Acme Corp US</span>
-            <Icon name="expand_more" className="text-[18px] text-text-subtle" />
-          </span>
-          <span className="t-meta text-text-muted truncate">ID: ORG-849204</span>
-        </button>
+        <div className="min-w-0 flex-1">
+          <OrganizationSwitcher compact />
+        </div>
 
         <button
           type="button"

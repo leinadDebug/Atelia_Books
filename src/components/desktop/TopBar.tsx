@@ -3,6 +3,7 @@ import { AVATAR_URL } from '../../data/chrome';
 import { openNewBill } from '../../features/bills/store';
 import { openNewInvoice } from '../../features/invoices/store';
 import { Icon } from '../Icon';
+import { OrganizationSwitcher } from '../OrganizationSwitcher';
 import { MenuPanel, useDismiss } from '../ui/Popover';
 
 export function TopBar() {
@@ -27,15 +28,7 @@ export function TopBar() {
   return (
     <header className="h-16 shrink-0 bg-white/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between gap-4 px-6 relative z-40">
       <div className="flex items-center gap-4 min-w-0">
-        <button type="button" className="flex items-center gap-2 py-1.5 px-2 rounded-lg pressable text-left" aria-label="Switch organization">
-          <span className="flex flex-col">
-            <span className="flex items-center gap-1">
-              <span className="t-label text-text-primary whitespace-nowrap">Acme Corp US</span>
-              <Icon name="expand_more" className="text-[18px] text-text-subtle" />
-            </span>
-            <span className="t-meta text-text-muted">ID: ORG-849204</span>
-          </span>
-        </button>
+        <OrganizationSwitcher />
 
         <div className="relative w-72 xl:w-80 min-w-0">
           <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-text-subtle pointer-events-none" />
