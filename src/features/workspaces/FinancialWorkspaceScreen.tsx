@@ -3,6 +3,8 @@ import { Icon } from "../../components/Icon";
 import { recordInvoicePayment, showInvoices, showWorkspace, upsertInvoice, useInvoiceStore } from "../invoices/store";
 import { useWorkspace } from "../organizations/store";
 import { useOrganizationValue } from "../../store/useOrganizationValue";
+import { setStatus as setBillStatus, useBillStore } from "../bills/store";
+import { setStatus as setExpenseStatus, useExpenseStore } from "../expenses/store";
 
 type Payment = { id: number; customer: string; invoice: string; date: string; method: string; amount: number };
 
@@ -337,8 +339,38 @@ function JournalEntriesWorkspace() {
   </div>;
 }
 
+function BillExpenseApprovalQueue() {
+  const allBills = useBillStore((state) => state.bills);
+  const allExpenses = useExpenseStore((state) => state.expenses);
+  const bills = allBills.filter((bill) => bill.status === "open" || bill.status === "overdue");
+  const expenses = allExpenses.filter((expense) => expense.status === "pending");
+  const [decisions, setDecisions] = useOrganizationValue<{ id: string; item: string; decision: string; decidedAt: string }[]>("source-approval-decisions", []);
+  const recordDecision = (id: string, item: string, approve: boolean) => setDecisions((current) => [{ id: `${id}-${Date.now()}`, item, decision: approve ? "Approved" : "Returned to draft", decidedAt: new Date().toISOString() }, ...current].slice(0, 50));
+  const decideBill = (id: string, number: string, approve: boolean) => { setBillStatus(id, approve ? "approved" : "draft"); recordDecision(id, `Bill · ${number}`, approve); };
+  const decideExpense = (id: string, number: string, approve: boolean) => { setExpenseStatus([id], approve ? "posted" : "draft"); recordDecision(id, `Expense · ${number}`, approve); };
+  if (bills.length === 0 && expenses.length === 0 && decisions.length === 0) return null;
+  return <section className="overflow-hidden rounded-xl border border-border-hairline bg-white">
+    <div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Bills &amp; expenses</h2><span className="t-meta text-text-muted">{bills.length + expenses.length} pending</span></div>
+    <div className="divide-y divide-border-hairline">
+      {bills.map((bill) => <article key={bill.id} className="flex flex-col gap-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="t-meta font-mono text-text-subtle">Bill · {bill.number}</p><h3 className="mt-1 t-title font-semibold text-text-primary">{bill.vendor}</h3><p className="mt-1 t-cap text-text-muted">{bill.dateText}</p></div><p className="font-mono text-lg font-semibold text-text-primary">{currency(bill.amount)}</p></div>
+        <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary !min-h-10" onClick={() => decideBill(bill.id, bill.number, true)}>Approve bill</button><button type="button" className="btn btn-soft !min-h-10" onClick={() => decideBill(bill.id, bill.number, false)}>Return to draft</button></div>
+      </article>)}
+      {expenses.map((expense) => <article key={expense.id} className="flex flex-col gap-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="t-meta font-mono text-text-subtle">Expense · {expense.id} · {expense.submittedBy}</p><h3 className="mt-1 t-title font-semibold text-text-primary">{expense.vendor}</h3><p className="mt-1 t-cap text-text-muted">{expense.category} · {expense.date}</p></div><p className="font-mono text-lg font-semibold text-text-primary">{currency(expense.amount)}</p></div>
+        <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary !min-h-10" onClick={() => decideExpense(expense.id, expense.id, true)}>Approve &amp; post</button><button type="button" className="btn btn-soft !min-h-10" onClick={() => decideExpense(expense.id, expense.id, false)}>Return to draft</button></div>
+      </article>)}
+    </div>
+    {decisions.length > 0 && <div className="border-t border-border-hairline"><div className="px-4 py-3 sm:px-5"><h3 className="t-label font-semibold text-text-primary">Bill &amp; expense decision history</h3></div><div className="divide-y divide-border-hairline">{decisions.map((entry) => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"><div><p className="t-cap font-medium text-text-primary">{entry.item}</p><p className="t-meta text-text-muted">{new Date(entry.decidedAt).toLocaleString()}</p></div><span className="statusbadge bg-surface-container-low text-text-primary">{entry.decision}</span></div>)}</div></div>}
+  </section>;
+}
+
 function ApprovalsWorkspace() {
   const [journalEntries, setJournalEntries] = useOrganizationValue<JournalEntry[]>("journal-entries", []);
+  const allBills = useBillStore((state) => state.bills);
+  const allExpenses = useExpenseStore((state) => state.expenses);
+  const bills = allBills.filter((bill) => bill.status === "open" || bill.status === "overdue");
+  const expenses = allExpenses.filter((expense) => expense.status === "pending");
   const organization = useWorkspace((state) => state.organizations.find((entry) => entry.id === state.activeOrganizationId));
   const [noteFor, setNoteFor] = useState("");
   const [decisionNote, setDecisionNote] = useState("");
@@ -350,8 +382,9 @@ function ApprovalsWorkspace() {
     setDecisionNote("");
   };
   return <div className="flex flex-col gap-6 p-5 sm:p-8">
-    <WorkspaceHeading title="Approvals" subtitle="Review submitted journal entries, record a decision, and keep an organization-scoped audit trail." />
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Awaiting review" value={`${pending.length}`} note="Requires an approver decision" /><Metric label="Approved" value={`${journalEntries.filter((entry) => entry.status === "Approved").length}`} note="Cleared to post" /><Metric label="Rejected" value={`${journalEntries.filter((entry) => entry.status === "Rejected").length}`} note="Returned to the preparer" /></div>
+    <WorkspaceHeading title="Approvals" subtitle="Review submitted bills, expenses, and journal entries, then record decisions in this organization-scoped queue." />
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Metric label="Awaiting review" value={`${pending.length + bills.length + expenses.length}`} note="Journals, bills, and expenses" /><Metric label="Approved" value={`${journalEntries.filter((entry) => entry.status === "Approved").length}`} note="Journal entries cleared to post" /><Metric label="Rejected" value={`${journalEntries.filter((entry) => entry.status === "Rejected").length}`} note="Journal entries returned to preparers" /></div>
+    <BillExpenseApprovalQueue />
     <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="flex items-center justify-between border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Waiting for your review</h2><span className="t-meta text-text-muted">{pending.length} pending</span></div><div className="divide-y divide-border-hairline">{pending.map((entry) => <article key={entry.id} className="flex flex-col gap-4 p-4 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="t-meta font-mono text-text-subtle">{entry.id} · {entry.date}</p><h3 className="mt-1 t-title font-semibold text-text-primary">{entry.memo}</h3><p className="mt-1 t-cap text-text-muted">Debit {entry.debitAccount} · Credit {entry.creditAccount}</p></div><p className="font-mono text-lg font-semibold text-text-primary">{currency(entry.amount)}</p></div>{noteFor === entry.id && <label className="flex flex-col gap-1.5 t-meta text-text-muted">Decision note<input value={decisionNote} onChange={(event) => setDecisionNote(event.target.value)} maxLength={180} className="field min-h-11 rounded-lg bg-surface-container-low px-3 text-text-primary" placeholder="Optional context for the audit trail" /></label>}<div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary !min-h-10" onClick={() => noteFor === entry.id ? decide(entry.id, "Approved") : setNoteFor(entry.id)}>{noteFor === entry.id ? "Confirm approval" : "Approve entry"}</button><button type="button" className="btn btn-soft !min-h-10" onClick={() => noteFor === entry.id ? decide(entry.id, "Rejected") : setNoteFor(entry.id)}>{noteFor === entry.id ? "Confirm rejection" : "Reject and return"}</button>{noteFor === entry.id && <button type="button" className="btn btn-soft !min-h-10" onClick={() => { setNoteFor(""); setDecisionNote(""); }}>Cancel</button>}</div></article>)}{pending.length === 0 && <p className="px-5 py-10 text-center t-cap text-text-muted">Nothing is waiting for review. Submitted journal entries will appear here.</p>}</div></section>
     <section className="overflow-hidden rounded-xl border border-border-hairline bg-white"><div className="border-b border-border-hairline px-4 py-4 sm:px-5"><h2 className="t-title text-text-primary">Decision history</h2></div><div className="divide-y divide-border-hairline">{history.map((entry) => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5"><div><p className="t-cap font-medium text-text-primary">{entry.id} · {entry.memo}</p><p className="mt-1 t-meta text-text-muted">{entry.decisionBy ?? "Approver"} · {entry.decisionAt ? new Date(entry.decisionAt).toLocaleString() : ""}{entry.decisionNote ? ` · ${entry.decisionNote}` : ""}</p></div><span className="statusbadge bg-surface-container-low text-text-primary">{entry.status}</span></div>)}{history.length === 0 && <p className="px-5 py-8 text-center t-cap text-text-muted">Approval decisions will be retained here.</p>}</div></section>
   </div>;
