@@ -2,7 +2,7 @@ import type { Filter, HintTone, Invoice, Status } from '../../types';
 import type { DetailTab } from './store';
 
 export const INVOICES: Invoice[] = [
-  { id: 'inv-1092', number: 'INV-001092', client: 'Stripe Technologies Inc', amount: 24500, status: 'sent',
+  { id: 'inv-1092', number: 'INV-001092', client: 'Stripe Technologies Inc', amount: 25902.5, status: 'sent',
     dateText: 'Nov 12, 2024 • Due Dec 12', hint: 'Due in 5 days', hintTone: 'info' },
   { id: 'inv-1091', number: 'INV-001091', client: 'Linear Orbit LLC', amount: 8400, status: 'paid',
     dateText: 'Nov 10, 2024 • Paid Nov 11', hint: 'Cleared via Stripe', hintTone: 'muted' },
@@ -27,7 +27,7 @@ export const PILL_ORDER: Filter[] = ['all', 'sent', 'overdue', 'paid', 'draft'];
 /** Order of the options in the view-switcher bottom sheet. */
 export const SHEET_ORDER: Filter[] = ['all', 'draft', 'sent', 'overdue', 'paid'];
 
-export const METRICS = { unpaid: 41250, overdue: 16750 };
+export const METRICS = { unpaid: 42652.5, overdue: 16750 };
 
 export const STATUS_BADGE: Record<Status, { label: string; className: string }> = {
   sent: { label: 'Sent', className: 'bg-secondary-container text-on-secondary-container' },
